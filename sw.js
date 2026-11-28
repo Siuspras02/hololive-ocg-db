@@ -1,5 +1,5 @@
 // Service Worker for Riichi Tracker - Offline-first caching
-const CACHE_NAME = 'riichi-tracker-v2';
+const CACHE_NAME = 'riichi-tracker-v3';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

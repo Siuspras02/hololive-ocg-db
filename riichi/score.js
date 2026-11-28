@@ -491,7 +491,7 @@ function scoreCandidate(state, cand) {
   if (state.uraValid) {
     for (const ind of state.uraIn) {
       const d = doraFromIndicator(String(ind), { sanma: state.sanma });
-      uraCount += state.combined.counts[d.index];
+      uraCount += state.combined.counts[d];
     }
   }
 
@@ -599,11 +599,16 @@ export function calculateScore(input) {
     basic = 8000 * yakUnits;
     tier = yakUnits > 1 ? `Yakuman (×${yakUnits})` : "Yakuman";
   } else if (best.han >= 13) {
-    // counted (kazoe) yakuman — pay at yakuman scale (assumption, config)
+    // counted (kazoe) yakuman — payment scale is ruleset-dependent
     isYakuman = true;
     yakUnits = 1;
-    basic = 8000;
-    tier = "Kazoe Yakuman";
+    if (state.cfg.kazoePayment === "sanbaiman") {
+      basic = 6000;
+      tier = "Sanbaiman";
+    } else {
+      basic = 8000;
+      tier = "Kazoe Yakuman";
+    }
   } else if (best.han >= 5) {
     const band = TIER_BANDS.find((b) => best.han >= b.minHan);
     basic = band.basic;
@@ -620,14 +625,12 @@ export function calculateScore(input) {
 
   if (state.sanma) {
     if (state.winType === "ron") {
-      // Sanma: dealer ron 6× base, non-dealer ron 4× base (both rounded to
-      // 100). Double ron is possible — each of the 2 non-winning players
-      // pays the full amount (head-bump rules may reduce this to one payer,
-      // the engine's per-player amount is unchanged either way).
+      // Sanma uses the same ron table as 4-player: the discarder alone pays
+      // 6× base as dealer or 4× base as non-dealer, rounded to 100.
       const pay = round100(basic * (dealer ? 6 : 4)) + state.honba * 300;
       payments.ron = pay;
       payments.ronPerPayer = pay;
-      payments.ronPayers = 2;
+      payments.ronPayers = 1;
       points = pay;
     } else if (dealer) {
       // Sanma dealer tsumo: each of the 2 other players pays 2× base.
@@ -667,7 +670,7 @@ export function calculateScore(input) {
   } else {
     const dealerPays = round100(basic * 2);
     const othersPays = round100(basic);
-    payments.dealer = dealerPays + state.honba * 200;
+    payments.dealer = dealerPays + state.honba * 100;
     payments.nonDealer = othersPays + state.honba * 100;
     points = payments.dealer + payments.nonDealer * 2;
   }

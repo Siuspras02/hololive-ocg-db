@@ -264,6 +264,7 @@ async function init() {
     window.createRoom = handleCreateRoom;
     window.joinRoom = handleJoinRoom;
     window.submitRound = handleSubmitRound;
+    window.drawRound = handleDrawRound;
     window.clearInputs = clearInputs;
     window.leaveRoomPrompt = handleLeaveRoom;
     window.finishMatchPrompt = handleFinishMatch;
@@ -1219,6 +1220,65 @@ async function handleSubmitRound() {
   } finally {
     DOM.submitBtn.disabled = false;
     validateSum();
+  }
+}
+
+function handleDrawRound() {
+  if (!currentUser || !currentRoomCode || !localRoomState) {
+    return showModal("Error", "Not connected to the room.", "error");
+  }
+
+  showModal(
+    "Record a Draw",
+    "No one won this hand. Scores stay the same and the dealer moves to the next player.",
+    "confirm",
+    recordDrawRound,
+  );
+}
+
+async function recordDrawRound() {
+  if (!currentUser || !currentRoomCode || !localRoomState) return;
+
+  const currentDealerIdx = localRoomState.dealerIndex || 0;
+  const nextDealerIdx = (currentDealerIdx + 1) % localRoomState.players.length;
+  const deltas = Object.fromEntries(
+    localRoomState.players.map((p) => [p.id, 0]),
+  );
+  const newHistoryRecord = {
+    timestamp: new Date().toISOString(),
+    deltas,
+    prevDealerIndex: currentDealerIdx,
+    note: "Exhaustive draw (no winner)",
+    draw: true,
+  };
+
+  const drawBtn = document.getElementById("draw-btn");
+  if (drawBtn) drawBtn.disabled = true;
+
+  try {
+    const roomRef = doc(
+      db,
+      "artifacts",
+      appId,
+      "public",
+      "data",
+      "rooms",
+      currentRoomCode,
+    );
+    await updateDoc(roomRef, {
+      history: [...localRoomState.history, newHistoryRecord],
+      dealerIndex: nextDealerIdx,
+      lastActiveAt: new Date().toISOString(),
+    });
+    pulseHaptic(12);
+    // A draw has no winner; don't carry pending tiles into the next hand.
+    famePendingTiles = null;
+    clearInputs();
+  } catch (err) {
+    console.error("Draw error:", err);
+    showModal("Error", "Failed to record the draw.", "error");
+  } finally {
+    if (drawBtn) drawBtn.disabled = false;
   }
 }
 

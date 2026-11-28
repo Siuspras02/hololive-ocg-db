@@ -149,7 +149,10 @@ export function allSets(ctx) {
   }
   for (const m of ctx.melds) {
     if (m.type === "kan" || m.type === "closed_kan") {
-      sets.push({ kind: "kan", tiles: m.tiles, origin: "meld", isOpen: m.type === "kan" });
+      sets.push({
+        kind: "kan", tiles: m.tiles, origin: "meld",
+        isOpen: m.type === "kan", isClosedMeld: m.type === "closed_kan",
+      });
     } else if (m.type === "pon") {
       sets.push({ kind: "triplet", tiles: m.tiles, origin: "meld", isOpen: true });
     } else {
@@ -201,22 +204,24 @@ export function detectSitHanYaku(ctx) {
   if (ctx.winType === "ron" && ctx.lastTile) add("Houtei", 1);
   if (ctx.winType === "tsumo" && ctx.afterKan) add("Rinshan", 1);
   if (ctx.winType === "ron" && ctx.robbingKan) add("Chankan", 1);
-  if (ctx.kanCount === 4) add("Sankantsu", 2);
+  if (ctx.kanCount >= 3) add("Sankantsu", 2);
 
   /* --- composition checks (standard shape only; kokushi stops) --- */
   if (ctx.shape !== "standard") {
     if (ctx.shape === "chiitoitsu") {
       add("Chiitoitsu", 2);
-      // Tanyao / Honitsu / Chinitsu may stack with chiitoitsu (pair hands
-      // are always closed, so use menzen values). Kokushi is handled as a
-      // yakuman before this point.
+      // Tanyao / Honitsu / Chinitsu / Honroutou may stack with chiitoitsu
+      // (pair hands are always closed, so use menzen values). Kokushi is
+      // handled as a yakuman before this point.
       const counts = ctx.counts;
       let tanyaoOk = true;
+      let honroutouOk = counts.reduce((a, b) => a + b, 0) > 0;
       let onlySuit = null;
       let hasHonor = false;
       for (let i = 0; i < 34; i++) {
         if (counts[i] === 0) continue;
         if (isTerminalOrHonor(i)) tanyaoOk = false;
+        if (isSimple(i)) honroutouOk = false;
         if (i < 27) {
           const s = suitOf(i);
           if (onlySuit === null) onlySuit = s;
@@ -226,6 +231,7 @@ export function detectSitHanYaku(ctx) {
         }
       }
       if (tanyaoOk) add("Tanyao", 1);
+      if (honroutouOk) add("Honroutou", 2);
       if (onlySuit !== null && onlySuit !== "mixed") {
         if (hasHonor) add("Honitsu", 3);
         else add("Chinitsu", 6);
@@ -243,7 +249,7 @@ export function detectSitHanYaku(ctx) {
   for (let i = 0; i < 34; i++) {
     if (counts[i] === 0) continue;
     if (isTerminalOrHonor(i)) tanyaoOk = false;
-    if (!isTerminal(i)) honroutouOk = false;
+    if (isSimple(i)) honroutouOk = false;
     if (isHonor(i)) hasHonorTile = true;
     if (i < 27) {
       const s = suitOf(i);
@@ -255,7 +261,7 @@ export function detectSitHanYaku(ctx) {
   }
 
   if (tanyaoOk) add("Tanyao", 1);
-  if (honroutouOk) add("Honroutou", 4);
+  if (honroutouOk) add("Honroutou", 2);
   if (onlySuit !== null && onlySuit !== "mixed") {
     if (hasHonor) add("Honitsu", ctx.isMenzen ? 3 : 2);
     else add("Chinitsu", ctx.isMenzen ? 6 : 5);
@@ -283,7 +289,8 @@ export function detectSitHanYaku(ctx) {
   const closedTrips = sets.filter(
     (s) =>
       (s.kind === "triplet" || s.kind === "kan") &&
-      s.origin === "hand" && !s.claimedByWin
+      s.origin === "hand" &&
+      !(s.claimedByWin && ctx.winType === "ron")
   );
   const concealedKans = sets.filter(
     (s) => s.kind === "kan" && s.origin === "meld" && !s.isOpen
@@ -301,7 +308,7 @@ export function detectSitHanYaku(ctx) {
   }
 
   /* chanta / junchan — every set and the pair must contain yaochu */
-  if (ctx.decomp.pair !== null) {
+  if (!honroutouOk && ctx.decomp.pair !== null) {
     const allHaveYaochu =
       sets.every((s) => s.tiles.some((t) => isTerminalOrHonor(t))) &&
       isTerminalOrHonor(ctx.decomp.pair);

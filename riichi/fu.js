@@ -123,10 +123,14 @@ export function calculateFu(ctx, pinfuCandidate) {
     fu += 2;
   }
 
-  /* --- round up to the nearest 10 --- */
-  const rounded = Math.ceil(fu / 10) * 10;
+  /* --- round up to the nearest 10 (30 fu minimum unless pinfu tsumo) --- */
+  let rounded = Math.ceil(fu / 10) * 10;
   if (rounded !== fu) {
     parts.push({ label: `rounded up to the nearest 10`, fu: rounded - fu });
+  }
+  if (!pinfuTsumo && rounded < 30) {
+    parts.push({ label: "minimum 30 fu for a non-pinfu hand", fu: 30 - rounded });
+    rounded = 30;
   }
   return { fu: rounded, breakdown: parts };
 }
