@@ -1,0 +1,992 @@
+/* ==========================================================================
+   Riichi Tracker — Editorial refinement layer
+   Loaded last. Transforms the visual language without touching markup, IDs or
+   JavaScript. Scoped to body.ss so it overrides scoresheet.css cleanly.
+   Delete the <link> in Mahjong.html to revert completely.
+   ========================================================================== */
+
+:root {
+  --ed-ink: #16251f;
+  --ed-ink-soft: #3a4d44;
+  --ed-ink-mute: #74827a;
+  --ed-paper: #f3f1ea;
+  --ed-sheet: #fffdf8;
+  --ed-sheet-alt: #f8f6ef;
+  --ed-rule: rgba(22, 37, 31, 0.12);
+  --ed-rule-strong: rgba(22, 37, 31, 0.22);
+  --ed-jade: #1d6b50;
+  --ed-jade-deep: #124734;
+  --ed-jade-soft: #e8f0ea;
+  --ed-felt: #0c2e24;
+  --ed-felt-2: #143d30;
+  --ed-gold: #a9842a;
+  --ed-seal: #a8382c;
+
+  --ed-serif: "Fraunces", ui-serif, Georgia, serif;
+  --ed-sans: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --ed-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --ed-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Canvas: quiet, warm, no texture ---------- */
+body.ss {
+  background-color: var(--ed-paper);
+  background-image: none;
+  color: var(--ed-ink);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.ss ::selection {
+  background: #d7e8dd;
+  color: var(--ed-felt);
+}
+
+.ss-topbar {
+  height: 3px;
+  background: linear-gradient(90deg, var(--ed-felt) 0 68%, var(--ed-gold) 68% 100%);
+  opacity: 1;
+}
+
+/* ---------- Type: a display voice for the numbers that matter ---------- */
+.ss .font-display {
+  font-family: var(--ed-serif);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.ss h1,
+.ss h2,
+.ss h3,
+.ss h4 {
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.ss .label {
+  font-family: var(--ed-sans);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.17em;
+  color: var(--ed-ink-mute);
+}
+
+/* ---------- Masthead ---------- */
+.ss .site-header {
+  border-bottom: 1px solid var(--ed-rule);
+  padding-bottom: 1.5rem;
+  margin-bottom: 2rem;
+}
+.ss .site-header-inner {
+  align-items: center;
+  gap: 1.5rem;
+}
+.ss .site-brand {
+  gap: 0.85rem;
+}
+.ss .brand-tile {
+  width: 2.5rem;
+  height: 2.95rem;
+  border-radius: 3px;
+  background: var(--ed-seal);
+  color: #fffaf2;
+  box-shadow: inset 0 0 0 1px rgba(255, 250, 242, 0.4);
+  font-family: var(--ed-serif);
+  font-size: 1.35rem;
+  animation: none;
+}
+.ss .brand-tile:hover {
+  transform: translateY(-2px);
+  background: var(--ed-seal);
+}
+.ss .brand-tile::after {
+  inset: 0.22rem;
+  border-color: rgba(255, 250, 242, 0.42);
+  border-radius: 0;
+}
+.ss .site-header h1 {
+  font-family: var(--ed-serif);
+  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  text-transform: none;
+}
+.ss .site-subtitle {
+  margin-top: 0.35rem;
+  font-family: var(--ed-sans);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+}
+
+.ss .header-actions {
+  gap: 0.15rem;
+  padding-bottom: 0;
+}
+.ss .header-actions .btn {
+  min-height: 2.4rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--ed-rule);
+  border-radius: 3px;
+  font-family: var(--ed-sans);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  gap: 0.4rem;
+  transition:
+    background-color 180ms var(--ed-ease),
+    border-color 180ms var(--ed-ease),
+    transform 180ms var(--ed-ease),
+    color 180ms var(--ed-ease);
+}
+.ss .header-actions .btn:hover {
+  background: var(--ed-sheet);
+  border-color: var(--ed-rule-strong);
+  color: var(--ed-ink);
+  transform: translateY(-2px);
+}
+.ss .header-actions .fame-nav-btn {
+  color: var(--ed-gold);
+}
+.ss .fame-nav-badge {
+  background: var(--ed-gold);
+  border-radius: 2px;
+}
+
+/* ---------- Buttons ---------- */
+.ss .btn {
+  border-radius: 3px;
+  font-family: var(--ed-sans);
+  transition:
+    transform 180ms var(--ed-ease),
+    background-color 180ms var(--ed-ease),
+    border-color 180ms var(--ed-ease),
+    color 180ms var(--ed-ease);
+}
+.ss .btn:focus-visible {
+  outline: 2px solid var(--ed-jade);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+.ss .btn-primary {
+  background: var(--ed-felt);
+  color: #fff;
+  box-shadow: none;
+}
+.ss .btn-primary:hover:not(:disabled) {
+  background: var(--ed-jade-deep);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -16px rgba(12, 46, 36, 0.8);
+}
+.ss .btn-soft {
+  background: var(--ed-sheet-alt);
+  border-color: var(--ed-rule);
+}
+.ss .btn-soft:hover:not(:disabled) {
+  background: #efede6;
+  border-color: var(--ed-rule-strong);
+}
+.ss .btn-ghost {
+  background: transparent;
+}
+.ss .btn-danger {
+  background: #fdf1ef;
+  border-color: #e9c9c3;
+  color: var(--ed-seal);
+}
+
+/* ---------- Fields ---------- */
+.ss .field {
+  background: var(--ed-sheet);
+  border-color: var(--ed-rule-strong);
+  border-radius: 3px;
+  box-shadow: none;
+}
+.ss .field:focus {
+  border-color: var(--ed-jade);
+  box-shadow: 0 0 0 3px rgba(29, 107, 80, 0.13);
+}
+
+/* ---------- Lobby: an editorial two-page spread ---------- */
+.ss .sheet {
+  border: 1px solid var(--ed-rule);
+  border-radius: 4px;
+  box-shadow: 0 24px 60px -44px rgba(12, 46, 36, 0.5);
+}
+.ss .sheet-head {
+  gap: 0.9rem;
+  padding: 1rem 1.6rem;
+  background: var(--ed-sheet);
+  border-bottom: 1px solid var(--ed-rule);
+}
+.ss .sheet-stamp {
+  width: 2rem;
+  height: 2.35rem;
+  border-radius: 2px;
+  background: var(--ed-seal);
+  box-shadow: inset 0 0 0 1px rgba(255, 250, 242, 0.4);
+  font-family: var(--ed-serif);
+  font-size: 1.1rem;
+}
+.ss .sheet-kicker {
+  font-family: var(--ed-sans);
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--ed-ink-mute);
+}
+.ss .sheet-title {
+  font-family: var(--ed-serif);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+.ss .sheet-rule-line {
+  font-family: var(--ed-sans);
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+@media (min-width: 900px) {
+  .ss .sheet-body {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  }
+  .ss .sheet-form {
+    border-top: 0;
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+  }
+}
+
+.ss .sheet-intro {
+  padding: clamp(2rem, 4.5vw, 3.6rem);
+}
+.ss .sheet-intro .label {
+  color: var(--ed-seal);
+}
+.ss .sheet-intro h2 {
+  max-width: 13ch;
+  margin-top: 1rem;
+  font-family: var(--ed-serif);
+  font-size: clamp(2.6rem, 5vw, 4.1rem);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+}
+.ss .sheet-lede {
+  max-width: 38ch;
+  margin-top: 1.25rem;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--ed-ink-soft);
+}
+
+.ss .feature-list {
+  margin-top: clamp(2rem, 3.5vw, 3rem);
+  border-top: 1px solid var(--ed-rule-strong);
+}
+.ss .feature-list li {
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom-color: var(--ed-rule);
+}
+.ss .feature-no {
+  font-family: var(--ed-serif);
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ed-seal);
+}
+.ss .feature-list strong {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.ss .feature-list p {
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+}
+
+/* The join panel is the one dark, ceremonial surface on this screen */
+.ss .sheet-form {
+  padding: clamp(2rem, 3.6vw, 3.2rem);
+  background: var(--ed-felt);
+  background-image: radial-gradient(
+    30rem 20rem at 100% 0%,
+    rgba(127, 194, 165, 0.12),
+    transparent 60%
+  );
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: #f4f1e8;
+}
+.ss .sheet-form .label {
+  color: rgba(244, 241, 232, 0.55);
+}
+.ss .sheet-form h3 {
+  margin-top: 0.5rem;
+  font-family: var(--ed-serif);
+  font-size: clamp(1.7rem, 2.6vw, 2.2rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  color: #fffdf8;
+}
+.ss .sheet-form .form-lede {
+  margin-top: 0.6rem;
+  font-size: 0.82rem;
+  color: rgba(244, 241, 232, 0.7);
+}
+.ss .cta-hero,
+.ss .cta-hero:hover:not(:disabled) {
+  min-height: 3.4rem;
+  margin-top: 1.8rem;
+  background: var(--ed-gold);
+  color: #1a1405;
+  box-shadow: none;
+}
+.ss .cta-hero:hover:not(:disabled) {
+  background: #c09635;
+  transform: translateY(-2px);
+}
+.ss .rule-label {
+  margin: 1.6rem 0 1.2rem;
+  font-family: var(--ed-sans);
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: rgba(244, 241, 232, 0.5);
+}
+.ss .rule-label::before,
+.ss .rule-label::after {
+  background: rgba(255, 255, 255, 0.16);
+}
+.ss .code-field {
+  min-height: 3.8rem;
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #fffdf8;
+  font-family: var(--ed-mono);
+}
+.ss .code-field::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+}
+.ss .code-field:focus {
+  border-color: var(--ed-gold);
+  box-shadow: 0 0 0 3px rgba(169, 132, 42, 0.22);
+}
+.ss .join-btn {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #fffdf8;
+}
+.ss .join-btn:hover:not(:disabled) {
+  background: #fffdf8;
+  color: var(--ed-felt);
+}
+.ss .form-fine {
+  font-family: var(--ed-sans);
+  color: rgba(244, 241, 232, 0.5);
+}
+.ss .form-keys {
+  border-top-color: rgba(255, 255, 255, 0.15);
+}
+.ss .form-keys div {
+  font-family: var(--ed-sans);
+}
+.ss .form-keys div + div {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+.ss .form-keys dt {
+  color: rgba(244, 241, 232, 0.5);
+}
+.ss .form-keys dd {
+  color: #fffdf8;
+}
+
+/* ---------- Setup keeps the printed-sheet feel, refined ---------- */
+.ss .sheet-panel {
+  border-color: var(--ed-rule);
+  border-radius: 4px;
+  box-shadow: 0 24px 60px -44px rgba(12, 46, 36, 0.5);
+}
+.ss .sheet-panel-head h2 {
+  font-family: var(--ed-serif);
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+.ss .setup-legend span {
+  font-family: var(--ed-serif);
+  font-size: 1rem;
+  color: var(--ed-seal);
+}
+.ss .mode-name {
+  font-family: var(--ed-serif);
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Match arena: editorial scoreboard ---------- */
+.ss .room-bar.card-surface {
+  border-color: var(--ed-rule);
+  border-radius: 4px;
+}
+.ss .room-bar-icon {
+  border-radius: 2px;
+}
+.ss #display-room-code {
+  font-family: var(--ed-mono);
+  letter-spacing: 0.3em;
+}
+.ss #copy-room-btn {
+  border-radius: 3px;
+}
+
+.ss .match-arena {
+  border-color: var(--ed-rule-strong);
+  border-radius: 4px;
+}
+.ss .arena-bar {
+  padding: 0.85rem 1.15rem;
+  background: var(--ed-sheet-alt);
+  border-bottom-color: var(--ed-rule);
+}
+.ss .arena-round-value {
+  font-family: var(--ed-serif);
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.ss .pot-tank {
+  border-color: var(--ed-rule-strong);
+  background: var(--ed-sheet);
+}
+.ss .pot-value {
+  font-family: var(--ed-serif);
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  color: var(--ed-gold);
+}
+
+.ss .score-grid {
+  gap: 1px;
+  background: var(--ed-rule);
+  border-color: var(--ed-rule-strong);
+}
+.ss .score-card {
+  padding: 1.1rem 1.1rem 0.9rem;
+  background: var(--ed-sheet);
+}
+.ss .score-card:hover {
+  background: #fffefa;
+}
+.ss .score-card.is-leader {
+  background: linear-gradient(180deg, #fffdf2, #fbf3dc);
+  box-shadow: inset 0 3px 0 var(--ed-gold);
+}
+.ss .score-card.is-leader .score-value {
+  color: #3b2c08;
+}
+.ss .wind-kanji {
+  width: 1.65rem;
+  height: 1.95rem;
+  border-color: var(--ed-rule-strong);
+  background: var(--ed-sheet);
+  font-family: var(--ed-serif);
+  font-size: 0.95rem;
+}
+.ss .is-dealer .wind-kanji {
+  background: var(--ed-felt);
+  border-color: var(--ed-felt);
+  color: #fffdf8;
+}
+.ss .is-dealer .wind-badge {
+  color: var(--ed-jade-deep);
+}
+.ss .rank-badge.is-first {
+  background: var(--ed-gold);
+  color: #2a2006;
+}
+.ss .seat-name {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+/* The number is the story — give it the display face */
+.ss .score-value {
+  margin-top: 0.1rem;
+  font-family: var(--ed-serif);
+  font-size: clamp(1.9rem, 5.4vw, 2.6rem);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--ed-ink);
+}
+
+/* ---------- Round entry ---------- */
+.ss #game-section h2 {
+  font-family: var(--ed-serif);
+  font-size: clamp(1.5rem, 2.6vw, 1.9rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+.ss .entry-item {
+  border-color: var(--ed-rule);
+  border-radius: 4px;
+  padding: 0.9rem;
+}
+.ss .entry-wind {
+  border-radius: 2px;
+  font-family: var(--ed-serif);
+  font-size: 0.95rem;
+}
+.ss .entry-name {
+  font-weight: 700;
+}
+.ss .score-input {
+  font-family: var(--ed-serif);
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums lining-nums;
+  border-radius: 3px;
+}
+.ss .score-input:focus {
+  border-color: var(--ed-jade);
+  box-shadow: 0 0 0 3px rgba(29, 107, 80, 0.14);
+}
+.ss #submit-btn {
+  font-family: var(--ed-sans);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Ledger ---------- */
+.ss .ledger-table th {
+  font-family: var(--ed-sans);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ed-ink-mute);
+}
+.ss .ledger-table td {
+  font-family: var(--ed-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Modals and calculator ---------- */
+.ss #modal-overlay,
+.ss #calculator-modal,
+.ss #combine-modal,
+.ss #payout-modal,
+.ss #fame-modal {
+  background-color: rgba(12, 34, 27, 0.62);
+}
+.ss #modal-overlay > div,
+.ss #calculator-modal > div,
+.ss #combine-modal > div,
+.ss #payout-modal > div,
+.ss #fame-modal > div {
+  border-color: var(--ed-rule-strong);
+  border-radius: 4px;
+  box-shadow: 0 40px 90px -40px rgba(8, 28, 22, 0.85);
+}
+/* Legacy CSS turns modals into rounded bottom sheets under 640px with
+   !important. Keep the sheet behaviour, drop the 26px corners. */
+@media (max-width: 639px) {
+  .ss #modal-overlay > div,
+  .ss #calculator-modal > div,
+  .ss #combine-modal > div,
+  .ss #payout-modal > div,
+  .ss #fame-modal > div {
+    border-radius: 4px 4px 0 0 !important;
+  }
+  /* #calculator-shell is matched by a two-ID legacy rule. */
+  .ss #calculator-modal > #calculator-shell {
+    border-radius: 4px 4px 0 0 !important;
+  }
+}
+.ss .calc-head h3,
+.ss #modal-overlay h3,
+.ss #payout-modal h3,
+.ss #combine-modal h3,
+.ss #fame-modal h3 {
+  font-family: var(--ed-serif);
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.ss .calc-section-title {
+  font-family: var(--ed-sans);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.ss .calc-step-value,
+.ss #calc-live-points,
+.ss #calc-nukidora-value {
+  font-family: var(--ed-serif);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Footer ---------- */
+.ss .site-footer {
+  border-top-color: var(--ed-rule);
+  font-family: var(--ed-sans);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ed-ink-mute);
+}
+
+/* ---------- Responsive refinement ---------- */
+@media (max-width: 767px) {
+  .ss .sheet-intro h2 {
+    font-size: clamp(2.4rem, 11vw, 3.2rem);
+  }
+  .ss .score-value {
+    font-size: clamp(1.8rem, 8vw, 2.4rem);
+  }
+  .ss .site-header h1 {
+    font-size: 1.3rem;
+  }
+  .ss .header-actions .btn {
+    padding: 0.5rem 0.55rem;
+    font-size: 0.54rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .ss .sheet-form {
+    margin-inline: -1px;
+  }
+  .ss .score-value {
+    font-size: clamp(1.6rem, 7.5vw, 2rem);
+  }
+}
+
+/* ---------- Calculator: same editorial language, higher specificity ---------- */
+#calculator-modal .calc-live-result {
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--ed-rule);
+  border-radius: 3px;
+  background: var(--ed-sheet-alt);
+  box-shadow: none;
+}
+#calculator-modal #calc-live-tier {
+  font-family: var(--ed-sans);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ed-ink-mute);
+}
+#calculator-modal #calc-live-points {
+  font-family: var(--ed-serif);
+  font-size: 1.85rem;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  color: var(--ed-felt);
+}
+#calculator-modal #calc-live-hanfu,
+#calculator-modal #calc-live-payments {
+  font-family: var(--ed-sans);
+}
+#calculator-modal .calc-recalc-btn {
+  color: var(--ed-jade-deep);
+  letter-spacing: 0.1em;
+}
+#calculator-modal .calc-palette {
+  padding: 0.55rem 0.65rem 0.65rem;
+  border: 1px solid var(--ed-rule);
+  border-radius: 3px;
+  background: var(--ed-sheet);
+  box-shadow: none;
+}
+#calculator-modal .calc-palette-target {
+  font-family: var(--ed-sans);
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  color: var(--ed-jade-deep);
+}
+#calculator-modal .calc-suit-btn {
+  min-height: 2.3rem;
+  border-color: var(--ed-rule);
+  border-radius: 3px;
+  background: var(--ed-sheet-alt);
+  color: var(--ed-ink-mute);
+  font-family: var(--ed-sans);
+  font-size: 0.58rem;
+  font-weight: 700;
+}
+#calculator-modal .calc-suit-btn.active {
+  border-color: var(--ed-felt);
+  background: var(--ed-felt);
+  color: #fff;
+}
+#calculator-modal .calc-palette-tile {
+  border-color: var(--ed-rule-strong);
+  border-radius: 3px;
+  background: linear-gradient(160deg, #fffefb, #f5f2e8);
+  box-shadow: 0 2px 4px -3px rgba(22, 37, 31, 0.3), inset 0 1px 0 #fff;
+  transition:
+    transform 150ms var(--ed-ease),
+    border-color 150ms var(--ed-ease);
+}
+#calculator-modal .calc-palette-tile:hover:not(:disabled):not(.is-max) {
+  border-color: var(--ed-jade);
+  transform: translateY(-2px);
+}
+#calculator-modal .calc-palette-tile .sym {
+  font-family: var(--ed-serif);
+  font-weight: 600;
+}
+#calculator-modal .calc-palette-tile .code {
+  font-family: var(--ed-sans);
+  font-weight: 700;
+  color: var(--ed-ink-mute);
+}
+#calculator-modal .calc-section-title {
+  color: var(--ed-ink);
+}
+#calculator-modal .calc-chip-label,
+#calculator-modal .calc-meld-btn,
+#calculator-modal .calc-seg {
+  font-family: var(--ed-sans);
+}
+#calculator-modal #calc-output {
+  border-color: var(--ed-rule);
+  border-left: 3px solid var(--ed-jade);
+  border-radius: 3px;
+  background: var(--ed-sheet-alt);
+  box-shadow: none;
+}
+
+/* Calculator sections, segmented controls and chips were still the legacy
+   rounded/green-glow language — bring them onto the sheet. */
+#calculator-modal .calc-section {
+  border-color: var(--ed-rule);
+  border-radius: 3px;
+  background: var(--ed-sheet);
+}
+#calculator-modal .calc-section.is-active {
+  border-color: var(--ed-jade);
+  box-shadow: 0 0 0 3px rgba(29, 107, 80, 0.1);
+}
+#calculator-modal .calc-section.is-active .calc-section-title {
+  color: var(--ed-jade-deep);
+}
+#calculator-modal .calc-section.is-complete {
+  border-color: var(--ed-gold);
+  box-shadow: 0 0 0 3px rgba(169, 132, 42, 0.12);
+}
+#calculator-modal .calc-target-badge {
+  border-radius: 2px;
+  background: var(--ed-jade);
+  font-family: var(--ed-sans);
+  letter-spacing: 0.1em;
+}
+#calculator-modal #calc-mode-switch,
+#calculator-modal .calc-segmented {
+  border-radius: 3px;
+  background: var(--ed-sheet-alt);
+  box-shadow: none;
+}
+/* The tablist wrapper carries a Tailwind rounded-full pill. */
+#calculator-modal #calc-mode-switch > div {
+  border-radius: 3px;
+  border-color: var(--ed-rule);
+  background: var(--ed-sheet);
+  box-shadow: none;
+}
+#calculator-modal .calc-mode-btn {
+  border-radius: 2px;
+  font-family: var(--ed-sans);
+}
+#calculator-modal .calc-mode-btn[aria-selected="true"] {
+  background: var(--ed-felt);
+  color: #fff;
+}
+#calculator-modal .calc-seg {
+  border-radius: 2px;
+  font-family: var(--ed-sans);
+}
+#calculator-modal .calc-seg.active {
+  border-color: var(--ed-felt);
+  background: var(--ed-felt);
+  color: #fff;
+  box-shadow: none;
+}
+#calculator-modal .calc-chip-label {
+  border-radius: 3px;
+}
+#calculator-modal .calc-chip input:checked + .calc-chip-label {
+  border-color: var(--ed-felt);
+  background: var(--ed-felt);
+  color: #fff;
+}
+/* Any remaining utility rounding inside the calculator (steppers, panels). */
+#calculator-modal .rounded-xl,
+#calculator-modal .rounded-2xl,
+#calculator-modal .rounded-3xl {
+  border-radius: 3px;
+}
+
+/* ---------- Hand of Fame: flat sheet cards, not gold gradients ---------- */
+#fame-modal .fame-card {
+  border: 1px solid var(--ed-rule);
+  border-radius: 3px;
+  background: var(--ed-sheet);
+  box-shadow: none;
+}
+#fame-modal .fame-card.rank-1 {
+  border-color: rgba(169, 132, 42, 0.45);
+  box-shadow: inset 0 3px 0 var(--ed-gold);
+}
+#fame-modal .fame-card.fresh::after,
+#fame-modal .fame-card.rank-1::after {
+  display: none;
+}
+/* styles.css flips fame text to near-white under prefers-color-scheme: dark,
+   but this layer pins the card to a light sheet. Keep the text dark too. */
+#fame-modal .fame-card .fame-name {
+  color: var(--ed-ink);
+}
+#fame-modal .fame-card .fame-rank-soft {
+  background: var(--ed-sheet-alt);
+  border-color: var(--ed-rule);
+  color: var(--ed-ink-soft);
+}
+#fame-modal .fame-card .fame-chip:not(.fame-chip-top) {
+  background: rgba(169, 132, 42, 0.08);
+  border-color: rgba(169, 132, 42, 0.22);
+  color: var(--ed-ink-soft);
+}
+#fame-modal .fame-rank-soft,
+#fame-modal .fame-rank-gold {
+  border-radius: 2px;
+}
+#fame-modal .fame-rank-gold {
+  background: var(--ed-gold);
+  color: #2a2006;
+  box-shadow: none;
+}
+#fame-modal .fame-chip,
+#fame-modal .fame-chip-top {
+  border-radius: 2px;
+}
+#fame-modal .fame-chip-top {
+  background: var(--ed-gold);
+  color: #2a2006;
+}
+#fame-modal .fame-empty-accent,
+#fame-modal .rounded-xl,
+#fame-modal .rounded-2xl {
+  border-radius: 3px;
+}
+
+/* ---------- Payout + combine: dynamic result panels ---------- */
+#payout-modal .rounded-xl,
+#payout-modal .rounded-2xl,
+#payout-modal .rounded-3xl,
+#combine-results .rounded-xl,
+#combine-results .rounded-2xl,
+#combine-results .rounded-3xl,
+#modal-overlay .rounded-xl,
+#modal-overlay .rounded-2xl {
+  border-radius: 3px;
+}
+
+/* ---------- Room page: a working layout, not a single stack ---------- */
+/* Room code and session actions read as one utility strip. */
+@media (min-width: 640px) {
+  .ss .room-bar-actions {
+    padding-left: 1rem;
+    border-left: 1px solid var(--ed-rule);
+  }
+}
+
+@media (min-width: 1180px) {
+  .ss #game-section.hidden {
+    display: none;
+  }
+  .ss #game-section:not(.hidden) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-areas:
+      "room  room"
+      "arena arena"
+      "entry ledger";
+    align-items: start;
+    gap: 1.1rem;
+  }
+  /* Neutralise Tailwind's space-y-6 once the section is a grid. */
+  .ss #game-section > * {
+    margin-top: 0;
+  }
+  .ss #game-section > .room-bar {
+    grid-area: room;
+  }
+  .ss #score-dashboard {
+    grid-area: arena;
+  }
+  .ss #score-dashboard + .card-surface {
+    grid-area: entry;
+  }
+  .ss #game-section > .card-surface:last-child {
+    grid-area: ledger;
+  }
+
+  /* The entry column is narrower — keep two players per row. */
+  .ss #input-container.player-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ss #score-dashboard + .card-surface > div:last-child {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  /* History stays in view as a reference panel while rounds are entered. */
+  .ss #game-section > .card-surface:last-child {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100vh - 2rem);
+  }
+  .ss #game-section > .card-surface:last-child .custom-scrollbar {
+    overflow: auto;
+  }
+  .ss #game-section > .card-surface:last-child .ledger-table {
+    min-width: 600px;
+  }
+}
+
+/* ---------- Tablet: give the arena and entry card more air ---------- */
+@media (min-width: 768px) and (max-width: 1179px) {
+  .ss .match-arena .arena-bar {
+    padding-inline: 1.25rem;
+  }
+  .ss .match-arena .score-card {
+    padding: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss *,
+  .ss *::before,
+  .ss *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
