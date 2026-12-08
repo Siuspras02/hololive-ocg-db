@@ -24,7 +24,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Pixelify+Sans:wght@400;500;600;700&family=Sometype+Mono:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
 
@@ -98,6 +98,7 @@
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="scoresheet.css" />
     <link rel="stylesheet" href="editorial.css" />
+    <link rel="stylesheet" href="board.css" />
   </head>
   <body
     class="ss flex min-h-screen flex-col bg-ivory font-sans text-ink antialiased"
@@ -191,13 +192,13 @@
               class="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-ink-mute hover:bg-ink/5 hover:text-ink"
               title="Clear all"
             >
-              🗑
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" /><path d="M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6" /><path d="M10 11v6M14 11v6" /></svg>
             </button>
             <button
               type="button"
               onclick="scrollCalcToTop()"
               aria-label="Scroll to top"
-              class="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-ink-mute hover:bg-ink/5 hover:text-ink"
+              class="calc-scrolltop-btn grid h-9 w-9 shrink-0 place-items-center rounded-xl text-ink-mute hover:bg-ink/5 hover:text-ink"
               title="Scroll to top"
             >
               ↑
@@ -418,7 +419,7 @@
                 </div>
                 <div id="calc-dora-display" class="calc-tiles-row mt-2">
                   <span class="text-xs italic text-ink-mute"
-                    >Tap this section, then pick indicators on the palette.</span
+                    >Pick Dora above, then tap indicators.</span
                   >
                 </div>
                 <input type="hidden" id="calc-dora" value="" />
@@ -512,7 +513,7 @@
                 </div>
                 <div id="calc-hand-display" class="calc-tiles-row mt-2">
                   <span id="calc-hand-placeholder" class="text-xs italic text-ink-mute"
-                    >Tap this section, then build your hand on the palette.</span
+                    >Pick Hand above, then tap tiles.</span
                   >
                 </div>
                 <input type="hidden" id="calc-hand" value="" />
@@ -616,26 +617,99 @@
                 </div>
                 <div class="calc-live-bottom">
                   <span id="calc-live-points">—</span>
-                  <span id="calc-live-payments">Tap a section, then use the palette.</span>
+                  <span id="calc-live-payments">Pick Hand, Dora or Meld, then tap tiles.</span>
                 </div>
                 <div class="calc-live-foot">
                   <span id="calc-live-warning" class="hidden"></span>
-                  <button
-                    type="button"
-                    onclick="runCalculation()"
-                    class="calc-recalc-btn"
-                    title="Recalculate"
-                  >
-                    ↻ Recalc
-                  </button>
+                  <div class="calc-live-win" role="radiogroup" aria-label="Win type">
+                    <button
+                      type="button"
+                      class="calc-live-win-btn active"
+                      data-win-type="ron"
+                      role="radio"
+                      aria-checked="true"
+                      onclick="setWinType(this, 'ron')"
+                    >
+                      Ron
+                    </button>
+                    <button
+                      type="button"
+                      class="calc-live-win-btn"
+                      data-win-type="tsumo"
+                      role="radio"
+                      aria-checked="false"
+                      onclick="setWinType(this, 'tsumo')"
+                    >
+                      Tsumo
+                    </button>
+                  </div>
+                  <div class="calc-live-actions">
+                    <button
+                      type="button"
+                      onclick="runCalculation()"
+                      class="calc-recalc-btn"
+                      title="Recalculate (R)"
+                    >
+                      ↻ Recalc
+                    </button>
+                    <button
+                      type="button"
+                      id="calc-apply-btn"
+                      onclick="applyCalcToNote()"
+                      class="calc-apply-btn"
+                      title="Apply these points to the score form"
+                      disabled
+                    >
+                      Apply
+                    </button>
+                  </div>
                 </div>
               </div>
 
               <!-- Shared tile palette (fixed to bottom thumb zone on phones) -->
               <div id="calc-palette" class="calc-palette">
                 <div class="calc-palette-top">
-                  <span id="calc-palette-target" class="calc-palette-target"
-                    >Adding to: Hand tiles</span
+                  <div
+                    class="calc-target-tabs"
+                    role="tablist"
+                    aria-label="Where to add tiles"
+                  >
+                    <button
+                      type="button"
+                      class="calc-target-tab is-active"
+                      data-target-tab="hand"
+                      role="tab"
+                      aria-selected="true"
+                      onclick="setActiveTarget('hand')"
+                    >
+                      Hand
+                    </button>
+                    <button
+                      type="button"
+                      class="calc-target-tab"
+                      data-target-tab="dora"
+                      role="tab"
+                      aria-selected="false"
+                      onclick="setActiveTarget('dora')"
+                    >
+                      Dora
+                    </button>
+                    <button
+                      type="button"
+                      class="calc-target-tab"
+                      data-target-tab="meld"
+                      role="tab"
+                      aria-selected="false"
+                      onclick="setActiveTarget('meld')"
+                    >
+                      Meld
+                    </button>
+                  </div>
+                  <span
+                    id="calc-palette-target"
+                    class="calc-palette-target"
+                    aria-live="polite"
+                    >0 / 14</span
                   >
                   <button
                     type="button"
@@ -646,14 +720,70 @@
                     Clear
                   </button>
                 </div>
+                <div
+                  id="calc-palette-meld-row"
+                  class="calc-palette-meld-row hidden"
+                >
+                  <button
+                    type="button"
+                    class="calc-meld-quick"
+                    data-meld-type="chii"
+                    onclick="beginMeld('chii')"
+                  >
+                    Chi
+                  </button>
+                  <button
+                    type="button"
+                    class="calc-meld-quick"
+                    data-meld-type="pon"
+                    onclick="beginMeld('pon')"
+                  >
+                    Pon
+                  </button>
+                  <button
+                    type="button"
+                    class="calc-meld-quick"
+                    data-meld-type="kan"
+                    onclick="beginMeld('kan')"
+                  >
+                    Kan
+                  </button>
+                  <button
+                    type="button"
+                    class="calc-meld-quick"
+                    data-meld-type="closed_kan"
+                    onclick="beginMeld('closed_kan')"
+                  >
+                    Ankan
+                  </button>
+                  <button
+                    type="button"
+                    id="calc-meld-quick-confirm"
+                    class="calc-meld-quick is-confirm hidden"
+                    onclick="confirmBuildingMeld()"
+                  >
+                    Add
+                  </button>
+                  <button
+                    type="button"
+                    id="calc-meld-quick-cancel"
+                    class="calc-meld-quick is-cancel hidden"
+                    onclick="cancelMeldBuild()"
+                  >
+                    Cancel
+                  </button>
+                </div>
                 <div class="calc-suit-tabs" role="tablist" aria-label="Tile suit">
-                  <button type="button" onclick="switchSuit('m')" class="calc-suit-btn active" data-suit="m" role="tab" aria-selected="true">萬 Man</button>
-                  <button type="button" onclick="switchSuit('p')" class="calc-suit-btn" data-suit="p" role="tab" aria-selected="false">筒 Pin</button>
-                  <button type="button" onclick="switchSuit('s')" class="calc-suit-btn" data-suit="s" role="tab" aria-selected="false">索 Sou</button>
-                  <button type="button" onclick="switchSuit('z')" class="calc-suit-btn" data-suit="z" role="tab" aria-selected="false">字 Honor</button>
+                  <button type="button" onclick="switchSuit('m')" class="calc-suit-btn active" data-suit="m" role="tab" aria-selected="true"><span class="suit-glyph" aria-hidden="true">萬</span>Man</button>
+                  <button type="button" onclick="switchSuit('p')" class="calc-suit-btn" data-suit="p" role="tab" aria-selected="false"><span class="suit-glyph" aria-hidden="true">筒</span>Pin</button>
+                  <button type="button" onclick="switchSuit('s')" class="calc-suit-btn" data-suit="s" role="tab" aria-selected="false"><span class="suit-glyph" aria-hidden="true">索</span>Sou</button>
+                  <button type="button" onclick="switchSuit('z')" class="calc-suit-btn" data-suit="z" role="tab" aria-selected="false"><span class="suit-glyph" aria-hidden="true">字</span>Honor</button>
                 </div>
                 <div id="calc-palette-grid" class="calc-palette-grid mt-1.5"></div>
                 <div id="calc-palette-hint" class="calc-palette-hint"></div>
+                <div class="calc-palette-keys" aria-hidden="true">
+                  1–9 add tile · M P S Z suit · ⌫ undo · Enter apply
+                </div>
               </div>
             </aside>
       </div>
@@ -760,7 +890,7 @@
           class="fame-head sticky top-0 z-10 flex items-center justify-between border-b border-ink/10 px-5 pb-3.5 pt-5 bg-parchment"
         >
           <div class="flex items-center gap-3">
-            <div class="grid h-10 w-10 place-items-center rounded-xl bg-gold-100 text-lg">🏆</div>
+            <div class="grid h-10 w-10 place-items-center rounded-xl bg-gold-100 text-gold-700" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8" /><path d="M12 17v4" /><path d="M7 4h10v4a5 5 0 0 1-10 0V4z" /><path d="M7 6H4v1a3 3 0 0 0 3 3" /><path d="M17 6h3v1a3 3 0 0 1-3 3" /></svg></div>
             <div>
               <h3 class="font-display text-xl font-semibold text-ink">Hand of Fame</h3>
               <p class="text-[11px] font-medium text-ink-mute">Biggest hands this device has seen</p>
@@ -802,14 +932,14 @@
               onclick="copyFameText()"
               class="btn btn-soft px-3.5 py-2.5 text-xs"
             >
-              📋 Copy list
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /></svg> Copy list
             </button>
             <button
               type="button"
               onclick="shareFameImage()"
               class="btn btn-primary px-3.5 py-2.5 text-xs"
             >
-              🖼 Share image
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="M21 15l-5-5L5 21" /></svg> Share image
             </button>
           </div>
         </div>

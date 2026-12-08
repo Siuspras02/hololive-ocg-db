@@ -1,5 +1,5 @@
 // Service Worker for Riichi Tracker - Offline-first caching
-const CACHE_NAME = 'riichi-tracker-v3';
+const CACHE_NAME = 'riichi-tracker-v4';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -9,6 +9,9 @@ const STATIC_ASSETS = [
   '/app.js',
   '/styles.css',
   '/scoresheet.css',
+  '/editorial.css',
+  '/board.css',
+  '/swim-tiles.js',
   '/manifest.json',
   '/riichi/score.js',
   '/riichi/yaku.js',

@@ -1,0 +1,1043 @@
+/* ==========================================================================
+   Riichi Tracker — "The Table" experience layer
+   Loaded last, after styles.css / scoresheet.css / editorial.css.
+
+   Direction: the game screen is a real riichi table. Deep woven felt, a thin
+   brass rail, four ivory tiles resting on it. The leader wears gold, the
+   dealer wears the seal. Everything else stays out of the way. Motion is
+   slow and physical — tiles lift, the live dot breathes, the pot settles.
+
+   Nothing here touches markup, IDs or JS. Delete the <link> to revert.
+   ========================================================================== */
+
+:root {
+  --tbl-felt-1: #11483a;
+  --tbl-felt-2: #0b3428;
+  --tbl-felt-3: #071f1a;
+  --tbl-rail: rgba(216, 180, 90, 0.26);
+  --tbl-rail-soft: rgba(216, 180, 90, 0.12);
+  --tbl-gold: #d8b45a;
+  --tbl-gold-deep: #a9842a;
+  --tbl-ivory: #fffdf7;
+  --tbl-ivory-2: #f5eeda;
+  --tbl-ivory-3: #ece2c8;
+  --tbl-ink: #17150f;
+  --tbl-seal: #c0392b;
+  --tbl-jade: #1e7355;
+  --tbl-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* --------------------------------------------------------------------------
+   1 · The table  (.match-arena is the live scoreboard root)
+   -------------------------------------------------------------------------- */
+.ss .match-arena {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 1rem 1rem 1.15rem;
+  border-radius: 14px;
+  border: 1px solid var(--tbl-rail);
+  color: #f6f1e3;
+  background:
+    radial-gradient(120% 90% at 50% -18%, rgba(37, 122, 92, 0.55), transparent 62%),
+    radial-gradient(70% 55% at 108% 0%, rgba(216, 180, 90, 0.14), transparent 60%),
+    linear-gradient(158deg, var(--tbl-felt-1) 0%, var(--tbl-felt-2) 46%, var(--tbl-felt-3) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 0 0 1px var(--tbl-rail-soft),
+    inset 0 -34px 60px -40px rgba(0, 0, 0, 0.75),
+    0 30px 64px -40px rgba(4, 26, 20, 0.95);
+}
+
+/* Woven felt crosshatch — replaces the diamond pattern, quieter. */
+.ss .match-arena::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 3px);
+  opacity: 0.9;
+}
+/* Soft light falling across the felt. */
+.ss .match-arena::after {
+  content: "";
+  position: absolute;
+  top: -12rem;
+  right: -8rem;
+  z-index: 0;
+  width: 26rem;
+  height: 26rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(216, 180, 90, 0.12), transparent 66%);
+  animation: feltBreath 16s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes feltBreath {
+  from { transform: translate3d(0, 0, 0) scale(1); opacity: 0.55; }
+  to   { transform: translate3d(-2rem, 1.4rem, 0) scale(1.14); opacity: 0.95; }
+}
+
+.ss .match-arena.round-flash {
+  animation: tableFlash 1.15s var(--tbl-ease);
+}
+@keyframes tableFlash {
+  0%, 100% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      inset 0 0 0 1px var(--tbl-rail-soft),
+      inset 0 -34px 60px -40px rgba(0, 0, 0, 0.75),
+      0 30px 64px -40px rgba(4, 26, 20, 0.95);
+  }
+  38% {
+    box-shadow:
+      inset 0 0 0 1px rgba(216, 180, 90, 0.55),
+      0 0 0 2px rgba(216, 180, 90, 0.3),
+      0 30px 64px -40px rgba(4, 26, 20, 0.95);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2 · Table header — live marker, hand counter, riichi pot
+   -------------------------------------------------------------------------- */
+.ss .arena-bar {
+  position: relative;
+  z-index: 1;
+  padding: 0.15rem 0.35rem 0.85rem;
+  background: transparent;
+  border-bottom: 1px solid var(--tbl-rail-soft);
+  color: #f6f1e3;
+}
+
+.ss .live-pill {
+  border-color: var(--tbl-rail);
+  background: rgba(0, 0, 0, 0.22);
+  color: #f4e9c9;
+}
+.ss .live-dot {
+  background: #ec6a55;
+  animation: livePulseSeal 2.4s ease-out infinite;
+}
+@keyframes livePulseSeal {
+  0%   { box-shadow: 0 0 0 0 rgba(236, 106, 85, 0.6); }
+  70%  { box-shadow: 0 0 0 8px rgba(236, 106, 85, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(236, 106, 85, 0); }
+}
+
+.ss .arena-round-label { color: rgba(246, 241, 227, 0.5); }
+.ss .arena-round-value {
+  font-family: "Fraunces", ui-serif, Georgia, serif;
+  font-size: 1.7rem;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  color: var(--tbl-gold);
+}
+.ss .arena-round-sub { color: rgba(246, 241, 227, 0.62); }
+
+/* Riichi pot — an inlaid brass tray holding the sticks. */
+.ss .pot-tank {
+  border: 1px solid var(--tbl-rail);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(0, 0, 0, 0.16));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -6px 14px -8px rgba(0, 0, 0, 0.7);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.ss .pot-label { color: rgba(246, 241, 227, 0.55); }
+.ss .pot-value { color: #f3d98a; }
+.ss .pot-unit { color: rgba(246, 241, 227, 0.42); }
+.ss .pot-stick {
+  background: linear-gradient(180deg, #fffdf4, #e6dcc0);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(20, 35, 30, 0.1);
+}
+.ss .pot-more { background: rgba(255, 255, 255, 0.12); color: rgba(246, 241, 227, 0.7); }
+.ss .pot-empty { color: rgba(246, 241, 227, 0.35); }
+
+/* --------------------------------------------------------------------------
+   3 · Ivory score tiles
+   -------------------------------------------------------------------------- */
+.ss .score-grid {
+  gap: 0.7rem;
+  padding: 0.15rem;
+  background: transparent;
+  border-color: transparent;
+}
+
+.ss .score-card {
+  position: relative;
+  overflow: hidden;
+  padding: 1rem 1rem 0.85rem;
+  border-radius: 10px;
+  color: var(--tbl-ink);
+  background: linear-gradient(180deg, var(--tbl-ivory) 0%, var(--tbl-ivory-2) 100%);
+  border: 1px solid rgba(23, 21, 15, 0.16);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+    0 2px 0 rgba(0, 0, 0, 0.05),
+    0 16px 26px -20px rgba(0, 0, 0, 0.8);
+  transition:
+    transform 260ms var(--tbl-ease),
+    box-shadow 260ms var(--tbl-ease);
+}
+
+/* Seat color stays as a thin top rule, not a theme. */
+.ss .score-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: var(--seat-accent, var(--tbl-jade));
+  opacity: 0.95;
+}
+/* Large wind kanji engraved into the tile cornice. */
+.ss .score-card::after {
+  content: "";
+  position: absolute;
+  right: -0.2rem;
+  bottom: -1.3rem;
+  z-index: 0;
+  font-family: "Fraunces", ui-serif, Georgia, serif;
+  font-size: 5.4rem;
+  font-weight: 600;
+  line-height: 1;
+  color: rgba(23, 21, 15, 0.05);
+  pointer-events: none;
+}
+.ss .score-card.wind-east::after { content: "東"; }
+.ss .score-card.wind-south::after { content: "南"; }
+.ss .score-card.wind-west::after { content: "西"; }
+.ss .score-card.wind-north::after { content: "北"; }
+
+/* Seat accents (scoresheet/editorial had flattened these to ink). */
+.ss .score-card.wind-east  { --seat-accent: #b23a2b; --seat-accent-soft: #f9e4e1; --seat-accent-ink: #86281d; }
+.ss .score-card.wind-south { --seat-accent: #1f7355; --seat-accent-soft: #e4f1ea; --seat-accent-ink: #14513d; }
+.ss .score-card.wind-west  { --seat-accent: #4257a8; --seat-accent-soft: #e8ecfa; --seat-accent-ink: #2f3f7d; }
+.ss .score-card.wind-north { --seat-accent: #5a6a61; --seat-accent-soft: #eceeea; --seat-accent-ink: #3d4a43; }
+
+@media (hover: hover) and (pointer: fine) {
+  .ss .score-card:hover {
+    transform: translateY(-3px);
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      inset 0 0 0 1px rgba(255, 255, 255, 0.4),
+      0 3px 0 rgba(0, 0, 0, 0.05),
+      0 22px 34px -20px rgba(0, 0, 0, 0.85);
+  }
+}
+
+/* Leader — the gold tile. */
+.ss .score-card.is-leader {
+  background: linear-gradient(180deg, #fffbec 0%, #fbecbd 78%, #f6e2a2 100%);
+  border-color: rgba(169, 132, 42, 0.62);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 2px 0 rgba(140, 100, 20, 0.12),
+    0 18px 30px -18px rgba(140, 100, 20, 0.68);
+}
+.ss .score-card.is-leader::before {
+  background: linear-gradient(90deg, #e7c766, var(--tbl-gold-deep), #e7c766);
+  height: 4px;
+}
+.ss .score-card.is-leader::after { color: rgba(132, 96, 16, 0.11); }
+.ss .score-card.is-leader .score-value { color: #3c2c06; }
+.ss .leader-shine {
+  inset: 0;
+  opacity: 0.5;
+  animation-duration: 7.5s;
+}
+
+/* Dealer wears the felt block. */
+.ss .is-dealer .wind-kanji {
+  background: var(--tbl-felt-2);
+  border-color: var(--tbl-felt-2);
+  color: #fbf6e6;
+}
+.ss .is-dealer .wind-badge { color: #14513d; }
+.ss .score-card.is-dealer { outline-color: rgba(216, 180, 90, 0.45); }
+
+/* The number is the story. */
+.ss .score-value {
+  font-family: "Fraunces", ui-serif, Georgia, serif;
+  font-size: clamp(1.95rem, 5.4vw, 2.6rem);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--tbl-ink);
+}
+.ss .score-card.is-leader .score-value {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.ss .seat-name { color: #2f4a40; }
+.ss .rank-badge { background: rgba(23, 21, 15, 0.07); }
+.ss .rank-badge.is-first {
+  background: linear-gradient(180deg, #f8e9b1, var(--tbl-gold));
+  color: #5c4307;
+  box-shadow: 0 3px 8px -4px rgba(169, 132, 42, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.ss .net-chip.is-up   { border-color: #b0dbc6; background: #eef7f2; color: #14513d; }
+.ss .net-chip.is-down { border-color: #fecdca; background: #fef3f2; color: #a5281d; }
+.ss .net-chip.is-even { border-color: rgba(23, 21, 15, 0.12); background: rgba(23, 21, 15, 0.04); color: #6e6a5b; }
+.ss .seat-gap { color: #6e6a5b; }
+
+/* Seat actions feel like pressing a tile edge. */
+.ss .seat-btn {
+  border-radius: 6px;
+  border: 1px solid rgba(23, 21, 15, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.ss .seat-btn:active { transform: translateY(1px) scale(0.985); }
+.ss .seat-btn-riichi { background: #fdeeec; border-color: #f2cbc6; color: #a5281d; }
+.ss .seat-btn-riichi:hover { background: #fbe1dd; }
+.ss .seat-btn-pot { background: #e9f5ef; border-color: #c6e4d6; color: #14513d; }
+.ss .seat-btn-pot:hover { background: #dcf0e6; }
+
+/* On the gold leader tile, keep the buttons quiet so the number rules. */
+.ss .score-card.is-leader .seat-btn {
+  background: rgba(255, 255, 255, 0.55);
+  border-color: rgba(140, 100, 20, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.ss .score-card.is-leader .seat-btn-riichi { color: #8f2b22; border-color: rgba(178, 58, 43, 0.32); }
+.ss .score-card.is-leader .seat-btn-pot { color: #14513d; border-color: rgba(30, 115, 85, 0.3); }
+.ss .score-card.is-leader .seat-btn:hover { background: rgba(255, 255, 255, 0.85); }
+
+/* --------------------------------------------------------------------------
+   4 · Round entry — paper tray of input tiles
+   -------------------------------------------------------------------------- */
+.ss #game-section > .card-surface {
+  border-radius: 12px;
+}
+.ss .entry-item {
+  border-radius: 8px;
+  border-color: rgba(23, 21, 15, 0.1);
+  background: linear-gradient(180deg, #fffefa, #faf6ec);
+  box-shadow: 0 1px 0 #ffffff inset, 0 8px 18px -16px rgba(0, 0, 0, 0.6);
+}
+.ss .entry-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--seat-accent, var(--tbl-jade));
+  opacity: 0.85;
+}
+.ss .entry-item:focus-within {
+  transform: translateY(-2px);
+  border-color: var(--seat-accent, var(--tbl-jade));
+  box-shadow:
+    0 0 0 3px var(--seat-accent-soft, rgba(30, 115, 85, 0.14)),
+    0 14px 26px -18px rgba(0, 0, 0, 0.55);
+}
+.ss .score-input {
+  border-radius: 6px;
+  font-family: "Fraunces", ui-serif, Georgia, serif;
+  font-weight: 600;
+}
+.ss .score-input:focus {
+  border-color: var(--seat-accent, var(--tbl-jade));
+  box-shadow: 0 0 0 3px var(--seat-accent-soft, rgba(30, 115, 85, 0.14));
+}
+
+/* Sum chip — the seal that turns green when the table balances. */
+.ss #sum-indicator {
+  border-radius: 8px;
+  font-family: "Fraunces", ui-serif, Georgia, serif;
+  letter-spacing: -0.02em;
+}
+.ss #sum-indicator[data-state="valid"] {
+  border-color: #9ccdb6;
+  background: #eef7f2;
+  color: #14513d;
+}
+.ss #sum-indicator[data-state="invalid"] {
+  border-color: #f0b6b0;
+  background: #fef3f2;
+  color: #a5281d;
+}
+
+/* --------------------------------------------------------------------------
+   5 · Ledger — a clean ledger, not a spreadsheet
+   -------------------------------------------------------------------------- */
+.ss .ledger-row { transition: background-color 160ms ease; }
+.ss .ledger-row:hover { background-color: rgba(30, 115, 85, 0.045); }
+.ss .ledger-row--new { background-color: rgba(216, 180, 90, 0.1); }
+.ss .ledger-row td:first-child span {
+  background: rgba(23, 21, 15, 0.06);
+  border-radius: 6px;
+}
+
+/* --------------------------------------------------------------------------
+   6 · Buttons + fields — a little more give everywhere
+   -------------------------------------------------------------------------- */
+.ss .btn {
+  border-radius: 7px;
+  transition:
+    transform 120ms var(--tbl-ease),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.ss .btn:not(:disabled):active { transform: translateY(1px) scale(0.99); }
+.ss .btn-primary {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 20px -14px rgba(12, 46, 36, 0.9);
+}
+.ss .field { border-radius: 7px; }
+.ss .field:focus {
+  border-color: var(--tbl-jade);
+  box-shadow: 0 0 0 3px rgba(30, 115, 85, 0.14);
+}
+
+/* --------------------------------------------------------------------------
+   7 · Background swimming tiles — keep, but whisper
+   -------------------------------------------------------------------------- */
+.ss .swim-layer-canvas { opacity: 0.45; }
+
+/* --------------------------------------------------------------------------
+   8 · Accessibility: respect reduced motion
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .ss .match-arena::after,
+  .ss .live-dot,
+  .ss .leader-shine,
+  .ss .pot-stick {
+    animation: none !important;
+  }
+  .ss .score-card,
+  .ss .btn,
+  .ss .entry-item {
+    transition: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   9 · Responsive
+   -------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .ss .match-arena { padding: 0.7rem 0.7rem 0.85rem; border-radius: 12px; }
+  .ss .score-grid { gap: 0.55rem; }
+  .ss .score-card { padding: 0.75rem 0.7rem 0.7rem; }
+  .ss .score-card::after { font-size: 4rem; bottom: -0.9rem; }
+  .ss .score-value { font-size: clamp(1.5rem, 7vw, 1.9rem); }
+  .ss .arena-round-value { font-size: 1.45rem; }
+}
+
+/* ==========================================================================
+   10 · Elevation pass — material depth, foil, contrast, focus
+   Guided by ui-ux-pro-max: tactile skeuomorphism, premium ink+gold palette,
+   subtle motion (transform/opacity only), text contrast >= 4.5:1.
+   ========================================================================== */
+
+/* The table gains a brass outer rail sitting proud of the felt. */
+.ss .match-arena {
+  border-radius: 16px;
+  outline: 1px solid rgba(216, 180, 90, 0.14);
+  outline-offset: 3px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 0 0 1px var(--tbl-rail-soft),
+    inset 0 24px 40px -34px rgba(255, 255, 255, 0.06),
+    inset 0 -40px 64px -42px rgba(0, 0, 0, 0.9),
+    0 34px 70px -42px rgba(4, 26, 20, 0.98);
+}
+
+/* Each ivory tile reads as a physical tile: thin edge, soft cast shadow. */
+.ss .score-card {
+  border-radius: 9px;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(23, 21, 15, 0.06),
+    0 1px 0 #d9cfb4,
+    0 2px 0 #cdc1a1,
+    0 3px 0 rgba(0, 0, 0, 0.07),
+    0 18px 26px -20px rgba(0, 0, 0, 0.9);
+}
+/* Seat rule becomes a little foil strip. */
+.ss .score-card::before {
+  height: 5px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 -1px 0 rgba(0, 0, 0, 0.12);
+}
+
+/* Engraved numbers. */
+.ss .score-value {
+  letter-spacing: -0.055em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+/* Leader: brushed foil, deeper gold edge. */
+.ss .score-card.is-leader {
+  background: linear-gradient(
+    100deg,
+    #fffdf1 0%,
+    #fdf3cf 22%,
+    #fbe9ae 48%,
+    #fdf3cf 74%,
+    #f8e8ad 100%
+  );
+  border-color: rgba(160, 122, 34, 0.66);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(140, 100, 20, 0.12),
+    0 1px 0 #e7cf8a,
+    0 2px 0 #d9bd74,
+    0 3px 0 rgba(120, 88, 14, 0.16),
+    0 20px 30px -18px rgba(140, 100, 20, 0.72);
+}
+.ss .score-card.is-leader::before {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 -1px 0 rgba(120, 88, 14, 0.2);
+}
+/* Hover reads as feedback, not motion (<= 2px). */
+@media (hover: hover) and (pointer: fine) {
+  .ss .score-card:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+      0 1px 0 #d9cfb4,
+      0 2px 0 #cdc1a1,
+      0 3px 0 rgba(0, 0, 0, 0.07),
+      0 24px 32px -20px rgba(0, 0, 0, 0.9);
+  }
+}
+
+/* Contrast: lift the small labels that were faint on felt and gold. */
+.ss .arena-round-label { color: rgba(246, 241, 227, 0.74); }
+.ss .arena-round-sub { color: rgba(246, 241, 227, 0.8); }
+.ss .pot-label { color: rgba(246, 241, 227, 0.74); }
+.ss .pot-unit { color: rgba(246, 241, 227, 0.72); }
+.ss .pot-empty { color: rgba(246, 241, 227, 0.62); }
+.ss .seat-name { color: #223a30; }
+.ss .seat-gap { font-size: 0.6rem; font-weight: 700; color: #55503d; }
+.ss .score-card.is-leader .seat-gap { color: #47380f; }
+.ss .score-pts { color: #5a5240; }
+.ss .entry-wind-text { color: #5a5240; }
+.ss .net-label { opacity: 0.85; }
+
+/* Comfortable, accessible seat controls. */
+.ss .seat-btn {
+  min-height: 2.6rem;
+  font-size: 0.66rem;
+  cursor: pointer;
+}
+.ss .seat-btn:focus-visible,
+.ss .btn:focus-visible,
+.ss .field:focus-visible,
+.ss .score-input:focus-visible {
+  outline: 2px solid var(--tbl-gold-deep);
+  outline-offset: 2px;
+}
+.ss button:not(:disabled),
+.ss a {
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .ss .seat-btn { min-height: 2.9rem; font-size: 0.72rem; }
+  .ss .match-arena { outline-offset: 2px; }
+}
+
+/* ==========================================================================
+   11 · Hand calculator — one-thumb flow, fast entry, every viewport
+   ========================================================================== */
+
+/* Palette header: target tabs + live count + clear in one slim row. */
+.ss #calculator-modal .calc-palette-top {
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 32px;
+}
+.ss #calculator-modal .calc-target-tabs {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid rgba(20, 35, 30, 0.12);
+  border-radius: 4px;
+  background: #f4f2ec;
+}
+.ss #calculator-modal .calc-target-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 0 0.5rem;
+  border-radius: 3px;
+  font-family: var(--ed-display);
+  font-size: 0.56rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #4c6058;
+  transition:
+    background 140ms var(--ed-ease, ease),
+    color 140ms var(--ed-ease, ease);
+}
+.ss #calculator-modal .calc-target-tab.is-active {
+  background: #0d3b2e;
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(8, 42, 33, 0.35);
+}
+.ss #calculator-modal .calc-target-tab:hover:not(.is-active) {
+  background: rgba(13, 59, 46, 0.08);
+  color: #0d3b2e;
+}
+.ss #calculator-modal .calc-palette-target {
+  flex: 1 1 auto;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  color: #1f7355;
+}
+/* Full targets dim, but stay readable instead of vanishing. */
+.ss #calculator-modal .calc-palette-tile.is-max {
+  opacity: 0.45;
+}
+.ss #calculator-modal .calc-palette-top .calc-clear-btn {
+  flex: 0 0 auto;
+  min-height: 30px;
+}
+
+/* Suit tabs: glyph is decoration; the Latin label must never wrap. */
+.ss #calculator-modal .calc-suit-btn {
+  white-space: nowrap;
+  overflow: hidden;
+  font-family: var(--ed-display);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.ss #calculator-modal .calc-suit-btn .suit-glyph {
+  margin-right: 0.22rem;
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+/* Quick meld types live in the dock, so no scrolling to build a call. */
+.ss #calculator-modal .calc-palette-meld-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 0.3rem;
+}
+.ss #calculator-modal .calc-palette-meld-row.hidden,
+.ss #calculator-modal .calc-meld-quick.hidden {
+  display: none;
+}
+.ss #calculator-modal .calc-meld-quick {
+  flex: 1 1 auto;
+  min-width: 3.1rem;
+  min-height: 34px;
+  padding: 0 0.4rem;
+  border: 1px solid rgba(20, 35, 30, 0.14);
+  border-radius: 4px;
+  background: #f4f2ec;
+  color: #14231e;
+  font-family: var(--ed-display);
+  font-size: 0.58rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.ss #calculator-modal .calc-meld-quick.is-active {
+  border-color: #2f8f6b;
+  background: #d7ede2;
+  color: #144a39;
+}
+.ss #calculator-modal .calc-meld-quick.is-confirm {
+  border-color: #0d3b2e;
+  background: #0d3b2e;
+  color: #fff;
+}
+.ss #calculator-modal .calc-meld-quick.is-cancel {
+  color: #8f2b22;
+}
+.ss #calculator-modal .calc-meld-quick:disabled {
+  opacity: 0.4;
+}
+
+/* Live bar: the payoff action is always visible. */
+.ss #calculator-modal .calc-live-foot {
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.ss #calculator-modal #calc-live-warning:not(.hidden) {
+  flex: 0 0 100%;
+  order: -1;
+  white-space: normal;
+}
+.ss #calculator-modal .calc-live-win {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid rgba(20, 35, 30, 0.14);
+  border-radius: 3px;
+  background: #f4f2ec;
+}
+.ss #calculator-modal .calc-live-win-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 0 0.5rem;
+  border-radius: 2px;
+  font-family: var(--ed-display);
+  font-size: 0.54rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #4c6058;
+}
+.ss #calculator-modal .calc-live-win-btn.active {
+  background: #0d3b2e;
+  color: #fff;
+}.ss #calculator-modal .calc-live-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.45rem;
+  margin-left: auto;
+}
+.ss #calculator-modal .calc-apply-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 0 0.7rem;
+  border: 1px solid #0d3b2e;
+  border-radius: 3px;
+  background: #0d3b2e;
+  color: #fff;
+  font-family: var(--ed-display);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    transform 120ms ease,
+    background 120ms ease,
+    opacity 120ms ease;
+}
+.ss #calculator-modal .calc-apply-btn:hover:not(:disabled) {
+  background: #14513d;
+}
+.ss #calculator-modal .calc-apply-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.ss #calculator-modal .calc-apply-btn:disabled {
+  border-color: rgba(20, 35, 30, 0.14);
+  background: #e3e8e4;
+  color: #6b7a73;
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+/* Keyboard hint shows only where a keyboard exists. */
+.ss #calculator-modal .calc-palette-keys {
+  display: none;
+  margin-top: 3px;
+  font-family: var(--ed-display);
+  font-size: 0.52rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: #7b8a83;
+  text-transform: uppercase;
+}
+@media (min-width: 820px) and (hover: hover) and (pointer: fine) {
+  .ss #calculator-modal .calc-palette-keys {
+    display: block;
+  }
+}
+
+/* Visible, consistent keyboard focus inside the modal. */
+.ss #calculator-modal .calc-target-tab:focus-visible,
+.ss #calculator-modal .calc-suit-btn:focus-visible,
+.ss #calculator-modal .calc-palette-tile:focus-visible,
+.ss #calculator-modal .calc-meld-quick:focus-visible,
+.ss #calculator-modal .calc-live-win-btn:focus-visible,
+.ss #calculator-modal .calc-apply-btn:focus-visible,
+.ss #calculator-modal .calc-clear-btn:focus-visible,
+.ss #calculator-modal .calc-recalc-btn:focus-visible {
+  outline: 2px solid #1f7355;
+  outline-offset: 1px;
+}
+
+/* Keep the title on one line at any width; the actions own the right rail. */
+.ss #calculator-modal .calc-head h3 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Phones: reclaim header height, then keep the thumb zone comfortable. */
+@media (max-width: 639px) {
+  .ss #calculator-modal .calc-head {
+    padding: 0.5rem 0.65rem;
+  }
+  .ss #calculator-modal .calc-head .label {
+    display: none;
+  }
+  .ss #calculator-modal .calc-head h3 {
+    font-size: 0.95rem;
+    line-height: 1.2;
+  }
+  .ss #calculator-modal .calc-scrolltop-btn {
+    display: none;
+  }
+  .ss #calculator-modal .calc-target-tab {
+    min-height: 36px;
+    padding: 0 0.55rem;
+    font-size: 0.6rem;
+  }
+  .ss #calculator-modal .calc-palette {
+    padding: 0.4rem 0.45rem 0.45rem;
+  }
+  .ss #calculator-modal .calc-palette-tile {
+    height: 58px;
+    min-height: 58px;
+  }
+  .ss #calculator-modal .calc-palette-tile .sym {
+    font-size: 1.45rem;
+  }
+  .ss #calculator-modal .calc-palette-target {
+    font-size: 0.65rem;
+  }
+  .ss #calculator-modal .calc-suit-btn {
+    min-height: 36px;
+    font-size: 0.56rem;
+  }
+  .ss #calculator-modal .calc-suit-btn .suit-glyph {
+    display: none;
+  }
+  .ss #calculator-modal .calc-meld-quick {
+    min-height: 40px;
+    font-size: 0.625rem;
+  }
+  .ss #calculator-modal .calc-live-result {
+    padding: 0.5rem 0.6rem;
+  }
+  .ss #calculator-modal .calc-live-actions {
+    gap: 0.35rem;
+  }
+  .ss #calculator-modal .calc-apply-btn {
+    min-height: 36px;
+    font-size: 0.65rem;
+  }
+  .ss #calculator-modal .calc-live-win-btn {
+    min-height: 32px;
+    font-size: 0.58rem;
+  }
+  .ss #calculator-modal .calc-recalc-btn {
+    font-size: 0.54rem;
+  }
+  .ss #calculator-modal .calc-palette-keys {
+    font-size: 0.56rem;
+  }
+  .ss #calculator-modal .calc-side-col {
+    gap: 0.35rem;
+  }
+}
+
+/* Small phones (SE-sized): squeeze the dock so the inputs stay usable. */
+@media (max-width: 639px) and (max-height: 700px) {
+  .ss #calculator-modal .calc-head {
+    padding: 0.4rem 0.6rem;
+  }
+  .ss #calculator-modal .calc-head h3 {
+    font-size: 0.85rem;
+  }
+  .ss #calculator-modal .calc-live-result {
+    padding: 0.4rem 0.5rem;
+  }
+  .ss #calculator-modal #calc-live-points {
+    font-size: 1.3rem;
+  }
+  .ss #calculator-modal #calc-live-payments {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 0.52rem;
+  }
+  .ss #calculator-modal .calc-palette {
+    padding: 0.35rem 0.4rem 0.4rem;
+  }
+  .ss #calculator-modal .calc-palette-tile {
+    height: 50px;
+    min-height: 50px;
+  }
+  .ss #calculator-modal .calc-palette-tile .sym {
+    font-size: 1.3rem;
+  }
+  .ss #calculator-modal .calc-palette-target {
+    font-size: 0.6rem;
+  }
+  .ss #calculator-modal .calc-suit-btn,
+  .ss #calculator-modal .calc-target-tab {
+    min-height: 32px;
+    font-size: 0.52rem;
+  }
+  .ss #calculator-modal .calc-meld-quick {
+    min-height: 36px;
+    font-size: 0.56rem;
+  }
+  .ss #calculator-modal .calc-palette-hint {
+    display: none;
+  }
+  .ss #calculator-modal .calc-live-actions {
+    gap: 0.3rem;
+  }
+  .ss #calculator-modal .calc-apply-btn {
+    min-height: 32px;
+    font-size: 0.6rem;
+  }
+  .ss #calculator-modal .calc-live-win-btn {
+    min-height: 28px;
+    font-size: 0.54rem;
+  }
+  .ss #calculator-modal .calc-recalc-btn {
+    font-size: 0.5rem;
+  }
+  .ss #calculator-modal .calc-palette-keys {
+    font-size: 0.52rem;
+  }
+}
+
+/* Narrowest phones: keep the full title on one line without an ellipsis. */
+@media (max-width: 359px) {
+  .ss #calculator-modal .calc-head h3 {
+    font-size: 0.8rem;
+  }
+  .ss #calculator-modal .calc-target-tab {
+    font-size: 0.54rem;
+  }
+  .ss #calculator-modal .calc-suit-btn {
+    font-size: 0.5rem;
+  }
+  .ss #calculator-modal .calc-meld-quick {
+    font-size: 0.56rem;
+  }
+  .ss #calculator-modal .calc-apply-btn {
+    font-size: 0.58rem;
+  }
+  .ss #calculator-modal .calc-live-win-btn {
+    font-size: 0.52rem;
+  }
+  .ss #calculator-modal .calc-recalc-btn {
+    font-size: 0.5rem;
+  }
+}
+
+/* Landscape phones / short windows: side-by-side instead of a 23px body. */
+@media (max-height: 560px) and (min-width: 560px) {
+  .ss #calculator-modal {
+    padding: 0.4rem;
+  }
+  .ss #calculator-modal > #calculator-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 290px;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: calc(100dvh - 0.8rem);
+    max-height: calc(100dvh - 0.8rem);
+    border-radius: 4px !important;
+  }
+  .ss #calculator-modal #calculator-shell .calc-head {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    padding: 0.4rem 0.65rem;
+  }
+  .ss #calculator-modal .calc-head h3 {
+    font-size: 0.95rem;
+  }
+  .ss #calculator-modal .calc-head .label {
+    display: none;
+  }
+  .ss #calculator-modal #calc-body {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 0.55rem 0.65rem 0.65rem;
+  }
+  .ss #calculator-modal .calc-side-col {
+    grid-column: 2;
+    grid-row: 2;
+    overflow-y: auto;
+    padding: 0.5rem;
+    border-top: 0;
+    border-left: 1px solid rgba(20, 35, 30, 0.1);
+    gap: 0.4rem;
+  }
+  .ss #calculator-modal .calc-palette-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .ss #calculator-modal .calc-palette-grid.honors {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .ss #calculator-modal .calc-palette-tile {
+    height: 44px;
+    min-height: 44px;
+  }
+  .ss #calculator-modal .calc-palette-tile .sym {
+    font-size: 1.25rem;
+  }
+  .ss #calculator-modal .calc-palette-tile .code {
+    display: none;
+  }
+  .ss #calculator-modal .calc-palette-target {
+    font-size: 0.6rem;
+  }
+  .ss #calculator-modal .calc-palette-hint,
+  .ss #calculator-modal .calc-palette-keys {
+    display: none;
+  }
+  .ss #calculator-modal .calc-suit-btn {
+    min-height: 30px;
+    font-size: 0.5rem;
+  }
+  .ss #calculator-modal .calc-target-tab {
+    min-height: 28px;
+    font-size: 0.5rem;
+  }
+  .ss #calculator-modal .calc-meld-quick {
+    min-height: 28px;
+    font-size: 0.54rem;
+  }
+  .ss #calculator-modal .calc-palette-top,
+  .ss #calculator-modal .calc-palette-top .calc-clear-btn {
+    min-height: 28px;
+  }
+  .ss #calculator-modal .calc-live-result {
+    padding: 0.45rem 0.55rem;
+  }
+  .ss #calculator-modal .calc-apply-btn,
+  .ss #calculator-modal .calc-meld-quick {
+    min-height: 30px;
+    font-size: 0.56rem;
+  }
+  .ss #calculator-modal .calc-live-win-btn {
+    min-height: 26px;
+    font-size: 0.52rem;
+  }
+  .ss #calculator-modal .calc-recalc-btn {
+    font-size: 0.5rem;
+  }
+  .ss #calculator-modal .calc-scrolltop-btn {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss #calculator-modal .calc-target-tab,
+  .ss #calculator-modal .calc-apply-btn {
+    transition: none;
+  }
+}

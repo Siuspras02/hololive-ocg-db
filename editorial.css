@@ -23,8 +23,9 @@
   --ed-seal: #a8382c;
 
   --ed-serif: "Fraunces", ui-serif, Georgia, serif;
-  --ed-sans: "Archivo", "Segoe UI", system-ui, sans-serif;
-  --ed-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --ed-display: "Pixelify Sans", "Silkscreen", cursive;
+  --ed-sans: "Fraunces", ui-serif, Georgia, serif;
+  --ed-mono: "Sometype Mono", "IBM Plex Mono", ui-monospace, monospace;
   --ed-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -50,25 +51,28 @@ body.ss {
 
 /* ---------- Type: a display voice for the numbers that matter ---------- */
 .ss .font-display {
-  font-family: var(--ed-serif);
-  font-weight: 600;
-  letter-spacing: -0.035em;
+  font-family: var(--ed-display);
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
 
 .ss h1,
 .ss h2,
 .ss h3,
 .ss h4 {
-  letter-spacing: -0.025em;
+  font-family: var(--ed-display);
+  font-weight: 500;
+  letter-spacing: 0.02em;
   text-wrap: balance;
 }
 
 .ss .label {
-  font-family: var(--ed-sans);
+  font-family: var(--ed-display);
   font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.17em;
+  font-weight: 500;
+  letter-spacing: 0.1em;
   color: var(--ed-ink-mute);
+  text-transform: uppercase;
 }
 
 /* ---------- Masthead ---------- */
@@ -105,19 +109,20 @@ body.ss {
   border-radius: 0;
 }
 .ss .site-header h1 {
-  font-family: var(--ed-serif);
+  font-family: var(--ed-display);
   font-size: clamp(1.35rem, 2.4vw, 1.75rem);
-  font-weight: 600;
-  letter-spacing: -0.04em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   line-height: 1;
   text-transform: none;
 }
 .ss .site-subtitle {
   margin-top: 0.35rem;
-  font-family: var(--ed-sans);
+  font-family: var(--ed-display);
   font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.15em;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .ss .header-actions {
@@ -129,10 +134,10 @@ body.ss {
   padding: 0.5rem 0.7rem;
   border: 1px solid var(--ed-rule);
   border-radius: 3px;
-  font-family: var(--ed-sans);
+  font-family: var(--ed-display);
   font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  font-weight: 500;
+  letter-spacing: 0.08em;
   gap: 0.4rem;
   transition:
     background-color 180ms var(--ed-ease),
@@ -157,7 +162,10 @@ body.ss {
 /* ---------- Buttons ---------- */
 .ss .btn {
   border-radius: 3px;
-  font-family: var(--ed-sans);
+  font-family: var(--ed-display);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   transition:
     transform 180ms var(--ed-ease),
     background-color 180ms var(--ed-ease),
@@ -230,24 +238,26 @@ body.ss {
   font-size: 1.1rem;
 }
 .ss .sheet-kicker {
-  font-family: var(--ed-sans);
+  font-family: var(--ed-display);
   font-size: 0.55rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
   color: var(--ed-ink-mute);
 }
 .ss .sheet-title {
-  font-family: var(--ed-serif);
+  font-family: var(--ed-display);
   font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   text-transform: none;
 }
 .ss .sheet-rule-line {
-  font-family: var(--ed-sans);
+  font-family: var(--ed-display);
   font-size: 0.55rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 @media (min-width: 900px) {
@@ -294,10 +304,10 @@ body.ss {
   border-bottom-color: var(--ed-rule);
 }
 .ss .feature-no {
-  font-family: var(--ed-serif);
+  font-family: var(--ed-display);
   font-size: 1.1rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   color: var(--ed-seal);
 }
 .ss .feature-list strong {
@@ -326,10 +336,10 @@ body.ss {
 }
 .ss .sheet-form h3 {
   margin-top: 0.5rem;
-  font-family: var(--ed-serif);
+  font-family: var(--ed-display);
   font-size: clamp(1.7rem, 2.6vw, 2.2rem);
   font-weight: 500;
-  letter-spacing: -0.04em;
+  letter-spacing: 0.02em;
   line-height: 1.05;
   color: #fffdf8;
 }
@@ -352,10 +362,11 @@ body.ss {
 }
 .ss .rule-label {
   margin: 1.6rem 0 1.2rem;
-  font-family: var(--ed-sans);
+  font-family: var(--ed-display);
   font-size: 0.55rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: rgba(244, 241, 232, 0.5);
 }
 .ss .rule-label::before,
@@ -386,14 +397,22 @@ body.ss {
   color: var(--ed-felt);
 }
 .ss .form-fine {
-  font-family: var(--ed-sans);
+  font-family: var(--ed-display);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: rgba(244, 241, 232, 0.5);
 }
 .ss .form-keys {
   border-top-color: rgba(255, 255, 255, 0.15);
 }
 .ss .form-keys div {
-  font-family: var(--ed-sans);
+  font-family: var(--ed-display);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 .ss .form-keys div + div {
   border-top-color: rgba(255, 255, 255, 0.1);
@@ -412,21 +431,23 @@ body.ss {
   box-shadow: 0 24px 60px -44px rgba(12, 46, 36, 0.5);
 }
 .ss .sheet-panel-head h2 {
-  font-family: var(--ed-serif);
+  font-family: var(--ed-display);
   font-size: clamp(1.6rem, 3vw, 2.2rem);
   font-weight: 500;
-  letter-spacing: -0.04em;
+  letter-spacing: 0.02em;
 }
 .ss .setup-legend span {
-  font-family: var(--ed-serif);
+  font-family: var(--ed-display);
   font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   color: var(--ed-seal);
 }
 .ss .mode-name {
-  font-family: var(--ed-serif);
+  font-family: var(--ed-display);
   font-size: 1.1rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
 
 /* ---------- Match arena: editorial scoreboard ---------- */
@@ -455,10 +476,10 @@ body.ss {
   border-bottom-color: var(--ed-rule);
 }
 .ss .arena-round-value {
-  font-family: var(--ed-serif);
+  font-family: var(--ed-display);
   font-size: 1.6rem;
-  font-weight: 600;
-  letter-spacing: -0.04em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   line-height: 1;
 }
 .ss .pot-tank {
@@ -466,10 +487,10 @@ body.ss {
   background: var(--ed-sheet);
 }
 .ss .pot-value {
-  font-family: var(--ed-serif);
+  font-family: var(--ed-display);
   font-size: 1.45rem;
-  font-weight: 600;
-  letter-spacing: -0.04em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   color: var(--ed-gold);
 }
 
@@ -497,8 +518,10 @@ body.ss {
   height: 1.95rem;
   border-color: var(--ed-rule-strong);
   background: var(--ed-sheet);
-  font-family: var(--ed-serif);
+  font-family: var(--ed-display);
   font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
 .ss .is-dealer .wind-kanji {
   background: var(--ed-felt);
@@ -520,10 +543,10 @@ body.ss {
 /* The number is the story — give it the display face */
 .ss .score-value {
   margin-top: 0.1rem;
-  font-family: var(--ed-serif);
+  font-family: var(--ed-display);
   font-size: clamp(1.9rem, 5.4vw, 2.6rem);
-  font-weight: 600;
-  letter-spacing: -0.05em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   line-height: 1;
   font-variant-numeric: tabular-nums lining-nums;
   color: var(--ed-ink);
@@ -531,10 +554,10 @@ body.ss {
 
 /* ---------- Round entry ---------- */
 .ss #game-section h2 {
-  font-family: var(--ed-serif);
+  font-family: var(--ed-display);
   font-size: clamp(1.5rem, 2.6vw, 1.9rem);
   font-weight: 500;
-  letter-spacing: -0.04em;
+  letter-spacing: 0.02em;
 }
 .ss .entry-item {
   border-color: var(--ed-rule);
@@ -543,17 +566,19 @@ body.ss {
 }
 .ss .entry-wind {
   border-radius: 2px;
-  font-family: var(--ed-serif);
+  font-family: var(--ed-display);
   font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
 .ss .entry-name {
   font-weight: 700;
 }
 .ss .score-input {
-  font-family: var(--ed-serif);
+  font-family: var(--ed-mono);
   font-size: 1.6rem;
   font-weight: 600;
-  letter-spacing: -0.04em;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums lining-nums;
   border-radius: 3px;
 }
@@ -562,17 +587,19 @@ body.ss {
   box-shadow: 0 0 0 3px rgba(29, 107, 80, 0.14);
 }
 .ss #submit-btn {
-  font-family: var(--ed-sans);
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-family: var(--ed-display);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 /* ---------- Ledger ---------- */
 .ss .ledger-table th {
-  font-family: var(--ed-sans);
+  font-family: var(--ed-display);
   font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--ed-ink-mute);
 }
 .ss .ledger-table td {
@@ -617,32 +644,35 @@ body.ss {
 .ss #payout-modal h3,
 .ss #combine-modal h3,
 .ss #fame-modal h3 {
-  font-family: var(--ed-serif);
+  font-family: var(--ed-display);
   font-size: 1.35rem;
-  font-weight: 600;
-  letter-spacing: -0.035em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
 .ss .calc-section-title {
-  font-family: var(--ed-sans);
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-family: var(--ed-display);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.625rem;
 }
 .ss .calc-step-value,
 .ss #calc-live-points,
 .ss #calc-nukidora-value {
-  font-family: var(--ed-serif);
-  font-weight: 600;
-  letter-spacing: -0.04em;
+  font-family: var(--ed-display);
+  font-weight: 500;
+  letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
 }
 
 /* ---------- Footer ---------- */
 .ss .site-footer {
   border-top-color: var(--ed-rule);
-  font-family: var(--ed-sans);
+  font-family: var(--ed-display);
   font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--ed-ink-mute);
 }
 

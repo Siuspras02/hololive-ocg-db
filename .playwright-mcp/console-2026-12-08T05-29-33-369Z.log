@@ -1,0 +1,4 @@
+[     240ms] [WARNING] cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin or use the Tailwind CLI: https://tailwindcss.com/docs/installation @ https://cdn.tailwindcss.com/:64
+[     566ms] [VERBOSE] [DOM] Password field is not contained in a form: (More info: https://goo.gl/9p2vKq) %o @ http://127.0.0.1:8899/Mahjong.html?narrow=1:1
+[     585ms] [LOG] SW registered: http://127.0.0.1:8899/ @ http://127.0.0.1:8899/Mahjong.html?narrow=1:1774
+[    4666ms] Transition was skipped. New ViewTransition started

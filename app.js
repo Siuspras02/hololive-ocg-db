@@ -796,7 +796,7 @@ function handleClaimPot(playerId) {
       const newRecord = {
         timestamp: new Date().toISOString(),
         deltas: deltas,
-        note: `🏆 ${player.name} claimed Pot`,
+        note: `${player.name} claimed Pot`,
       };
       const updatedHistory = [...localRoomState.history, newRecord];
 
@@ -1586,7 +1586,7 @@ function renderFameList() {
   if (entries.length === 0) {
     container.innerHTML = `
       <div class="fame-empty py-10 px-4 text-center">
-        <div class="fame-empty-accent mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl text-2xl">🏆</div>
+        <div class="fame-empty-accent mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl text-2xl"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v4a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1a3 3 0 0 0 3 3"/><path d="M17 6h3v1a3 3 0 0 1-3 3"/></svg></div>
         <p class="font-display text-lg font-semibold text-ink">No famous hands yet</p>
         <p class="mt-1.5 text-xs text-ink-mute max-w-xs mx-auto">
           When a player scores more than <b>${threshold.toLocaleString()}</b> points in one hand,
@@ -1609,12 +1609,12 @@ function renderFameList() {
       >
         <div class="flex items-start gap-3">
           <div class="fame-rank grid h-9 w-9 shrink-0 place-items-center ${isTop ? "fame-rank-gold" : "fame-rank-soft"} font-display text-sm font-bold ${rank <= 3 ? "visible" : ""}">
-            ${isTop ? "👑" : rank}
+            ${isTop ? '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l4 3 4-6 4 6 4-3-2 9H6L4 8z"/></svg>' : rank}
           </div>
           <div class="min-w-0 flex-1">
             <p class="fame-name truncate font-display text-base font-bold text-ink">${escapeHtml(entry.name)}</p>
             <div class="mt-1 flex flex-wrap items-center gap-1.5">
-              ${isTop ? `<span class="fame-chip fame-chip-top">🏆 Champion</span>` : ""}
+              ${isTop ? `<span class="fame-chip fame-chip-top"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v4a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1a3 3 0 0 0 3 3"/><path d="M17 6h3v1a3 3 0 0 1-3 3"/></svg> Champion</span>` : ""}
               <span class="fame-chip">Round ${entry.round ?? "—"}</span>
               ${windLabel ? `<span class="fame-chip">${windLabel} Seat</span>` : ""}
               <span class="fame-chip">${fmtFameDate(entry.ts)}</span>
@@ -1622,8 +1622,8 @@ function renderFameList() {
           </div>
           <div class="flex shrink-0 flex-col gap-1.5">
             ${editable ? "" : `
-              <button type="button" onclick="editFameNote('${entry.id}')" class="fame-icon-btn" aria-label="Edit note" title="Edit note">✏️</button>`}
-            <button type="button" onclick="deleteFameEntry('${entry.id}')" class="fame-icon-btn" aria-label="Delete entry" title="Delete entry">🗑️</button>
+              <button type="button" onclick="editFameNote('${entry.id}')" class="fame-icon-btn" aria-label="Edit note" title="Edit note"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></button>`}
+            <button type="button" onclick="deleteFameEntry('${entry.id}')" class="fame-icon-btn" aria-label="Delete entry" title="Delete entry"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
           </div>
         </div>
         <!-- Tiles + score span the full card width, score sits under the tiles -->
@@ -1769,7 +1769,7 @@ window.shareFameImage = () => {
 
   c.fillStyle = "#d9a53a";
   c.font = "bold 40px Georgia, serif";
-  c.fillText("🏆 Hand of Fame", 32, 72);
+  c.fillText("Hand of Fame", 32, 72);
   c.fillStyle = "rgba(255,253,250,0.75)";
   c.font = "17px system-ui, sans-serif";
   c.fillText(`Any hand over ${readFameThreshold().toLocaleString()} points · ${new Date().toLocaleDateString()}`, 32, 102);
@@ -1788,7 +1788,7 @@ window.shareFameImage = () => {
     c.fill();
     c.fillStyle = idx === 0 ? "#d9a53a" : "#a8b5b0";
     c.font = "bold 22px Georgia, serif";
-    c.fillText(idx === 0 ? "👑" : `#${idx + 1}`, 44, y + 52);
+    c.fillText(`#${idx + 1}`, 44, y + 52);
     c.fillStyle = "#fffdf9";
     c.font = "bold 24px system-ui, sans-serif";
     let name = entry.name;
@@ -1888,6 +1888,9 @@ function applyCalcModeUI({ recalc = true } = {}) {
   // Chi is not a legal call in Sanma — hide its builder shortcut.
   const chiBtn = document.getElementById("calc-chi-btn");
   if (chiBtn) chiBtn.classList.toggle("hidden", sanma);
+  document
+    .querySelectorAll('.calc-meld-quick[data-meld-type="chii"]')
+    .forEach((btn) => btn.classList.toggle("hidden", sanma));
 
   // North is not a seat/round wind in Sanma.
   const allowedWinds = sanma ? ["1z", "2z", "3z"] : ["1z", "2z", "3z", "4z"];
@@ -1971,11 +1974,7 @@ window.clearCalcAll = () => {
   // Reset win type to Ron
   const winType = document.getElementById("calc-wintype");
   if (winType) winType.value = "ron";
-  document.querySelectorAll(".calc-seg[data-win-type]").forEach((btn) => {
-    const active = btn.dataset.winType === "ron";
-    btn.classList.toggle("active", active);
-    btn.setAttribute("aria-checked", active ? "true" : "false");
-  });
+  syncWinTypeButtons();
   // Reset winds to East
   const seatWind = document.getElementById("calc-seatwind");
   const roundWind = document.getElementById("calc-roundwind");
@@ -2008,6 +2007,7 @@ window.openCalculatorModal = () => {
   renderDoraTiles();
   updateHonbaLabel();
   updateFlagAvailability();
+  syncWinTypeButtons();
   setActiveTarget(buildingMeld ? "meld" : "hand");
   runCalculation();
   // Scroll to top (no smooth scroll) — keep all inputs as-is
@@ -2253,6 +2253,7 @@ window.runCalculation = () => {
 
       <ul class="list-disc pl-4 text-xs text-ink-mute mt-2.5">${result.yaku ? result.yaku.map((y) => `<li>${y.name} (${y.han} han)</li>`).join("") : ""}</ul>
     `;
+    setApplyEnabled(true);
   } catch (err) {
     console.error("Score Calc Error:", err);
     setLiveResultError(err.message || "Check the hand and melds.");
@@ -2391,6 +2392,12 @@ function refreshTileWarning() {
   return false;
 }
 
+function setApplyEnabled(enabled) {
+  const btn = document.getElementById("calc-apply-btn");
+  if (!btn) return;
+  btn.disabled = !enabled || !localRoomState;
+}
+
 function updateLiveResult({ tier, hanfu, points, payments }) {
   const tierEl = document.getElementById("calc-live-tier");
   const hanfuEl = document.getElementById("calc-live-hanfu");
@@ -2405,17 +2412,19 @@ function updateLiveResult({ tier, hanfu, points, payments }) {
 
 function setLiveResultPending(have, need) {
   const conflict = findTileConflict();
+  setApplyEnabled(false);
   updateLiveResult({
     tier: "Waiting for hand",
     hanfu: `${have} / ${need} tiles`,
     points: "—",
     payments: conflict
       ? "Remove the extra copy to continue."
-      : "Tap a section, then use the palette.",
+      : "Pick Hand, Dora or Meld, then tap tiles.",
   });
 }
 
 function setLiveResultError(message) {
+  setApplyEnabled(false);
   updateLiveResult({
     tier: "Check input",
     hanfu: "—",
@@ -2430,24 +2439,36 @@ function updatePaletteTargetLabel() {
   const label = document.getElementById("calc-palette-target");
   if (!label) return;
   if (calcActiveTarget === "hand") {
-    label.textContent = "Adding to: Hand tiles";
+    label.textContent = `${getCalcTiles("calc-hand").length} / ${handTargetSize()}`;
   } else if (calcActiveTarget === "dora") {
-    label.textContent = "Adding to: Dora indicators";
+    label.textContent = `${getCalcTiles("calc-dora").length} / ${CALC_MAX_INDICATORS}`;
   } else if (calcActiveTarget === "meld") {
     if (buildingMeld) {
       const size = CALC_MELD_SIZES[buildingMeld.type];
-      label.textContent = `Adding to: ${CALC_MELD_LABELS[buildingMeld.type]} · ${buildingMeld.tiles.length}/${size}`;
+      label.textContent = `${CALC_MELD_LABELS[buildingMeld.type]} ${buildingMeld.tiles.length}/${size}`;
     } else {
-      label.textContent = "Melds: choose a type";
+      label.textContent = "Pick a type";
     }
   } else {
-    label.textContent = "Tap a section to begin";
+    label.textContent = "Tap a section";
   }
 }
 
 function updatePaletteHint() {
   const hint = document.getElementById("calc-palette-hint");
   if (!hint) return;
+  if (paletteTargetIsFull()) {
+    if (calcActiveTarget === "hand") {
+      hint.textContent = "Hand is full — tap a chip to remove one.";
+    } else if (calcActiveTarget === "dora") {
+      hint.textContent = "Five indicators is the maximum.";
+    } else if (calcActiveTarget === "meld") {
+      hint.textContent = "Meld is complete — press Add.";
+    } else {
+      hint.textContent = "";
+    }
+    return;
+  }
   if (calcActiveTarget === "dora") {
     hint.textContent = "Tap a tile to add one dora indicator (max 5).";
   } else if (calcActiveTarget === "hand") {
@@ -2458,10 +2479,10 @@ function updatePaletteHint() {
     } else if (buildingMeld.type === "chii") {
       hint.textContent = "Tap three consecutive tiles.";
     } else {
-      hint.textContent = "Tap one tile — copies are added automatically.";
+      hint.textContent = "Tap one tile — the call is added instantly.";
     }
   } else {
-    hint.textContent = "Tap Dora, Melds, or Hand to choose where tiles go.";
+    hint.textContent = "Pick Hand, Dora or Meld, then tap a tile.";
   }
 }
 
@@ -2478,40 +2499,37 @@ function paletteTargetIsFull() {
   return false;
 }
 
-function renderPalette() {
+let paletteBuildKey = "";
+
+function paletteBuildSignature() {
+  return `${calcPaletteSuit}|${calcPlayersMode}`;
+}
+
+/** Refresh availability + chrome without rebuilding the palette markup. */
+function syncPaletteState() {
   const grid = document.getElementById("calc-palette-grid");
   if (!grid) return;
-
-  const suits = calcTileSets();
-  const codes = suits[calcPaletteSuit] || suits.m;
   const targetBlocked = paletteTargetIsFull();
 
-  grid.classList.toggle("honors", calcPaletteSuit === "z");
-  grid.innerHTML = codes
-    .map((code) => {
-      const face = TILE_FACES[code] || { sym: code, color: "text-slate-800" };
-      const atMax =
-        calcCopiesOf(code) >= 4 ||
-        (code.startsWith("0") && calcAkaCopies(code) >= 1);
-      const blocked = targetBlocked || atMax;
-      const reason = atMax
-        ? `${calcRankKey(code)} already has four copies`
-        : targetBlocked
-          ? "This target is full"
-          : "";
-      return `<button
-        type="button"
-        class="calc-palette-tile${blocked ? " is-max" : ""}"
-        onclick="addCalcTile('${code}')"
-        aria-label="Add ${code} to ${calcActiveTarget || "hand"}"
-        aria-disabled="${blocked ? "true" : "false"}"
-        title="${escapeHtml(reason)}"
-      >
-        <span class="sym ${face.color}">${escapeHtml(face.sym)}</span>
-        <span class="code">${escapeHtml(code)}</span>
-      </button>`;
-    })
-    .join("");
+  grid.querySelectorAll(".calc-palette-tile").forEach((btn) => {
+    const code = btn.dataset.code || "";
+    const atMax =
+      calcCopiesOf(code) >= 4 ||
+      (code.startsWith("0") && calcAkaCopies(code) >= 1);
+    const blocked = targetBlocked || atMax;
+    const reason = atMax
+      ? `${calcRankKey(code)} already has four copies`
+      : targetBlocked
+        ? "This target is full"
+        : "";
+    btn.classList.toggle("is-max", blocked);
+    btn.setAttribute("aria-disabled", blocked ? "true" : "false");
+    if (btn.title !== reason) btn.title = reason;
+    const aria = `Add ${code} to ${calcActiveTarget || "hand"}`;
+    if (btn.getAttribute("aria-label") !== aria) {
+      btn.setAttribute("aria-label", aria);
+    }
+  });
 
   document.querySelectorAll(".calc-suit-btn").forEach((btn) => {
     const active = btn.dataset.suit === calcPaletteSuit;
@@ -2519,8 +2537,74 @@ function renderPalette() {
     btn.setAttribute("aria-selected", active ? "true" : "false");
   });
 
+  document.querySelectorAll(".calc-target-tab").forEach((btn) => {
+    const active = btn.dataset.targetTab === calcActiveTarget;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-selected", active ? "true" : "false");
+  });
+
+  syncPaletteMeldRow();
   updatePaletteTargetLabel();
   updatePaletteHint();
+}
+
+/** Quick meld-type row lives in the thumb-reachable palette dock. */
+function syncPaletteMeldRow() {
+  const row = document.getElementById("calc-palette-meld-row");
+  if (!row) return;
+  const on = calcActiveTarget === "meld";
+  row.classList.toggle("hidden", !on);
+  if (!on) return;
+
+  row.querySelectorAll(".calc-meld-quick[data-meld-type]").forEach((btn) => {
+    const active = Boolean(
+      buildingMeld && btn.dataset.meldType === buildingMeld.type,
+    );
+    btn.classList.toggle("is-active", active);
+  });
+
+  const confirm = document.getElementById("calc-meld-quick-confirm");
+  const cancel = document.getElementById("calc-meld-quick-cancel");
+  if (confirm) {
+    confirm.classList.toggle("hidden", !buildingMeld);
+    if (buildingMeld) {
+      const size = CALC_MELD_SIZES[buildingMeld.type];
+      confirm.disabled = buildingMeld.tiles.length !== size;
+      confirm.textContent = `Add ${CALC_MELD_LABELS[buildingMeld.type]}`;
+    }
+  }
+  if (cancel) cancel.classList.toggle("hidden", !buildingMeld);
+}
+
+function renderPalette() {
+  const grid = document.getElementById("calc-palette-grid");
+  if (!grid) return;
+
+  // Rebuild the tile buttons only when the suit or player mode changes.
+  const signature = paletteBuildSignature();
+  if (signature !== paletteBuildKey) {
+    const suits = calcTileSets();
+    const codes = suits[calcPaletteSuit] || suits.m;
+    grid.classList.toggle("honors", calcPaletteSuit === "z");
+    grid.innerHTML = codes
+      .map((code) => {
+        const face = TILE_FACES[code] || { sym: code, color: "text-slate-800" };
+        return `<button
+          type="button"
+          class="calc-palette-tile"
+          data-code="${code}"
+          onclick="addCalcTile('${code}')"
+          aria-disabled="false"
+        >
+          <span class="sym ${face.color}">${escapeHtml(face.sym)}</span>
+          <span class="code">${escapeHtml(code)}</span>
+        </button>`;
+      })
+      .join("");
+    paletteBuildKey = signature;
+  }
+
+  syncPaletteState();
 }
 
 window.switchSuit = (suit) => {
@@ -2646,7 +2730,7 @@ function renderMeldBuilder() {
     hint.textContent =
       buildingMeld.type === "chii"
         ? "Pick three consecutive tiles in one suit."
-        : "Tap a tile once to add all copies, then confirm.";
+        : "Tap one tile — the call is added instantly.";
   }
 }
 
@@ -2688,7 +2772,7 @@ window.beginMeld = (type) => {
     hint.textContent =
       normalized === "chii"
         ? "Pick three consecutive tiles in one suit."
-        : "Tap a tile once to add all copies, then confirm.";
+        : "Tap one tile — the call is added instantly.";
   }
 };
 
@@ -2741,6 +2825,23 @@ function selectMeldTile(code) {
 
   renderMeldBuilder();
   renderPalette();
+
+  // Fast path: a filled pon/kan is valid by construction, and a filled chi is
+  // added as soon as the three tiles form a run. No extra confirm tap needed.
+  if (buildingMeld && buildingMeld.tiles.length === size) {
+    let auto = buildingMeld.type !== "chii";
+    if (!auto) {
+      const suitSet = new Set(buildingMeld.tiles.map((tile) => tile.slice(-1)));
+      const digits = buildingMeld.tiles
+        .map((tile) => parseInt(calcRankKey(tile), 10))
+        .sort((a, b) => a - b);
+      auto =
+        suitSet.size === 1 &&
+        digits[1] === digits[0] + 1 &&
+        digits[2] === digits[0] + 2;
+    }
+    if (auto) window.confirmBuildingMeld();
+  }
 }
 
 window.clearMeldBuildTiles = () => {
@@ -2866,7 +2967,7 @@ function renderHandTiles() {
   if (winHint) winHint.textContent = complete ? "Ready" : "";
 
   if (tiles.length === 0) {
-    displayContainer.innerHTML = `<span id="calc-hand-placeholder" class="text-xs italic text-ink-mute">Tap this section, then build your hand on the palette.</span>`;
+    displayContainer.innerHTML = `<span id="calc-hand-placeholder" class="text-xs italic text-ink-mute">Pick Hand above, then tap tiles.</span>`;
     if (winTileHidden) winTileHidden.value = "";
     if (winTileDisplay) {
       winTileDisplay.innerHTML = `<span class="text-[9px] font-bold uppercase tracking-wider text-ink-mute">Auto</span>`;
@@ -2943,7 +3044,7 @@ function renderDoraTiles() {
 
   const doras = getCalcTiles("calc-dora");
   if (doras.length === 0) {
-    displayContainer.innerHTML = `<span class="text-xs italic text-ink-mute">Tap this section, then pick indicators on the palette.</span>`;
+    displayContainer.innerHTML = `<span class="text-xs italic text-ink-mute">Pick Dora above, then tap indicators.</span>`;
     return;
   }
 
@@ -2996,19 +3097,22 @@ window.setWind = (el, value) => {
 window.setRoundWind = (el, value) => window.setWind(el, value);
 
 window.setWinType = (el, value) => {
-  const group = el.closest(".calc-segmented");
-  if (group) {
-    group.querySelectorAll(".calc-seg").forEach((btn) => {
-      const active = btn.dataset.winType === value;
-      btn.classList.toggle("active", active);
-      btn.setAttribute("aria-checked", active ? "true" : "false");
-    });
-  }
   const input = document.getElementById("calc-wintype");
   if (input) input.value = value;
+  syncWinTypeButtons();
   updateFlagAvailability();
   runCalculation();
 };
+
+/** Keep the in-section toggle and the live-bar toggle in sync. */
+function syncWinTypeButtons() {
+  const value = document.getElementById("calc-wintype")?.value || "ron";
+  document.querySelectorAll("[data-win-type]").forEach((btn) => {
+    const active = btn.dataset.winType === value;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-checked", active ? "true" : "false");
+  });
+}
 
 function updateFlagAvailability() {
   const winType = document.getElementById("calc-wintype")?.value || "ron";
@@ -3242,6 +3346,76 @@ window.applyCalcToNote = () => {
     window.validateSum();
   }
 };
+
+/* ------------------------------------------------------------------ *
+ * Calculator keyboard shortcuts — fast entry on desktop/tablet.
+ * 1–9 / 0 add tiles of the active suit, M P S Z switch suit,
+ * Backspace undoes the last hand tile, Enter applies, Esc closes.
+ * ------------------------------------------------------------------ */
+document.addEventListener("keydown", (event) => {
+  const modal = document.getElementById("calculator-modal");
+  if (!modal || modal.classList.contains("hidden")) return;
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) {
+    return;
+  }
+
+  const el = event.target;
+  if (
+    el &&
+    el.closest &&
+    el.closest("input, select, textarea, [contenteditable='true']")
+  ) {
+    return;
+  }
+  // Let a focused button/link handle Enter itself.
+  if (event.key === "Enter" && el && el.closest && el.closest("button, a")) {
+    return;
+  }
+
+  if (event.key === "Escape") {
+    event.preventDefault();
+    window.closeCalculatorModal();
+    return;
+  }
+
+  if (event.key === "Backspace" && calcActiveTarget === "hand") {
+    const tiles = getCalcTiles("calc-hand");
+    if (tiles.length) {
+      event.preventDefault();
+      window.removeHandTile(tiles.length - 1);
+    }
+    return;
+  }
+
+  if (event.key === "Enter") {
+    const apply = document.getElementById("calc-apply-btn");
+    if (apply && !apply.disabled) {
+      event.preventDefault();
+      window.applyCalcToNote();
+    }
+    return;
+  }
+
+  const key = event.key.toLowerCase();
+  if (["m", "p", "s", "z"].includes(key)) {
+    event.preventDefault();
+    window.switchSuit(key);
+    return;
+  }
+  if (key === "r") {
+    event.preventDefault();
+    window.runCalculation();
+    return;
+  }
+  if (/^[0-9]$/.test(key)) {
+    const suit = calcPaletteSuit;
+    const code = `${key}${suit}`;
+    if ((calcTileSets()[suit] || []).includes(code)) {
+      event.preventDefault();
+      window.addCalcTile(code);
+    }
+  }
+});
 
 async function handleFinishMatch() {
   if (!currentRoomCode) return;
